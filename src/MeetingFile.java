@@ -1,19 +1,20 @@
 // Project authors: Ange Maxime and Mbemba
 import java.io.File;
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
-import java.util.Scanner;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
 
 // Loads and saves meetings and their reports in a TXT file.
 public class MeetingFile {
     // Reads and validates TXT records before storing objects in the array.
     public int load(Meeting[] meetings, ClubManagement clubs, CampusLocationManagement locations) {
         int count = 0;
-        try (Scanner reader = new Scanner(new File("meetings.txt"), "UTF-8")) {
-            while (reader.hasNextLine()) {
-                String[] fields = reader.nextLine().split("\\|", -1);
+        try (BufferedReader reader = new BufferedReader(new FileReader(new File("meetings.txt")))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] fields = line.split("\\|", -1);
                 if (fields.length != 11 || count == meetings.length) {
                     throw new IOException("Invalid meeting record or array capacity exceeded.");
                 }
@@ -40,7 +41,6 @@ public class MeetingFile {
                 meetings[count++] = new Meeting(fields[0], club, location, fields[3], fields[4], fields[5],
                         capacity, fields[7], fields[8], fields[9], fields[10]);
             }
-            if (reader.ioException() != null) { throw reader.ioException(); }
             return count;
         } catch (IOException | NumberFormatException exception) {
             System.out.println("Could not load meetings.txt: " + exception.getMessage());
@@ -48,21 +48,17 @@ public class MeetingFile {
         }
     }
 
-    // Writes used array entries to a temporary file before replacing the saved file.
+    // Rewrites the TXT file with the used array entries, using the class File I/O pattern.
     public boolean save(Meeting[] meetings, int count) {
-        File temporary = new File("meetings.txt.tmp");
-        try {
-            try (PrintWriter writer = new PrintWriter(temporary, "UTF-8")) {
-                for (int i = 0; i < count; i++) {
-                    Meeting meeting = meetings[i];
-                    writer.println(meeting.getId() + "|" + meeting.getClub().getId() + "|"
-                            + meeting.getLocation().getId() + "|" + meeting.getDate() + "|" + meeting.getStartTime()
-                            + "|" + meeting.getEndTime() + "|" + meeting.getCapacity() + "|" + meeting.getAgenda()
-                            + "|" + meeting.getSummary() + "|" + meeting.getDecisions() + "|" + meeting.getActionItems());
-                }
-                if (writer.checkError()) { throw new IOException("Writing meetings failed."); }
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("meetings.txt"))) {
+            for (int i = 0; i < count; i++) {
+                Meeting meeting = meetings[i];
+                writer.write(meeting.getId() + "|" + meeting.getClub().getId() + "|"
+                        + meeting.getLocation().getId() + "|" + meeting.getDate() + "|" + meeting.getStartTime()
+                        + "|" + meeting.getEndTime() + "|" + meeting.getCapacity() + "|" + meeting.getAgenda()
+                        + "|" + meeting.getSummary() + "|" + meeting.getDecisions() + "|" + meeting.getActionItems());
+                writer.newLine();
             }
-            Files.move(temporary.toPath(), new File("meetings.txt").toPath(), StandardCopyOption.REPLACE_EXISTING);
             return true;
         } catch (IOException exception) {
             System.out.println("Could not save meetings.txt: " + exception.getMessage());

@@ -1,10 +1,10 @@
 // Project authors: Ange Maxime and Mbemba
 import java.io.File;
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
-import java.util.Scanner;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
 
 // Loads and saves elections, candidates, totals, and participation in one TXT file.
 public class ElectionFile {
@@ -14,9 +14,10 @@ public class ElectionFile {
                       ElectionParticipation[] participation, ClubManagement clubs, StudentManagement students) {
         int ec = 0, pc = 0, cc = 0, vc = 0;
         int previousGroup = 0;
-        try (Scanner reader = new Scanner(new File("elections.txt"), "UTF-8")) {
-            while (reader.hasNextLine()) {
-                String[] f = reader.nextLine().split("\\|", -1);
+        try (BufferedReader reader = new BufferedReader(new FileReader(new File("elections.txt")))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] f = line.split("\\|", -1);
                 for (int i = 0; i < f.length; i++) {
                     f[i] = f[i].trim();
                     if (f[i].isEmpty()) { throw new IOException("Empty election field."); }
@@ -86,7 +87,6 @@ public class ElectionFile {
                         break;
                 }
             }
-            if (reader.ioException() != null) { throw reader.ioException(); }
             for (int i = 0; i < pc; i++) {
                 int nominations = 0, totalVotes = 0, totalParticipation = 0;
                 for (int j = 0; j < cc; j++) {
@@ -127,31 +127,30 @@ public class ElectionFile {
         return null;
     }
 
-    // Writes used array entries to a temporary file before replacing the saved file.
+    // Rewrites the TXT file with the used array entries, using the class File I/O pattern.
     public boolean save(Election[] elections, int ec, ElectionPosition[] positions, int pc,
                         ElectionCandidate[] candidates, int cc, ElectionParticipation[] participation, int vc) {
-        File temporary = new File("elections.txt.tmp");
-        try {
-            try (PrintWriter writer = new PrintWriter(temporary, "UTF-8")) {
-                for (int i = 0; i < ec; i++) {
-                    Election e = elections[i];
-                    writer.println("E|" + e.getId() + "|" + e.getClub().getId() + "|" + e.getTitle() + "|" + e.getStatus());
-                }
-                for (int i = 0; i < pc; i++) {
-                    ElectionPosition p = positions[i];
-                    writer.println("P|" + p.getId() + "|" + p.getElection().getId() + "|" + p.getName());
-                }
-                for (int i = 0; i < cc; i++) {
-                    ElectionCandidate c = candidates[i];
-                    writer.println("C|" + c.getId() + "|" + c.getPosition().getId() + "|" + c.getStudent().getId() + "|" + c.getVotes());
-                }
-                for (int i = 0; i < vc; i++) {
-                    ElectionParticipation v = participation[i];
-                    writer.println("V|" + v.getPosition().getId() + "|" + v.getStudent().getId());
-                }
-                if (writer.checkError()) { throw new IOException("Writing election snapshot failed."); }
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("elections.txt"))) {
+            for (int i = 0; i < ec; i++) {
+                Election e = elections[i];
+                writer.write("E|" + e.getId() + "|" + e.getClub().getId() + "|" + e.getTitle() + "|" + e.getStatus());
+                writer.newLine();
             }
-            Files.move(temporary.toPath(), new File("elections.txt").toPath(), StandardCopyOption.REPLACE_EXISTING);
+            for (int i = 0; i < pc; i++) {
+                ElectionPosition p = positions[i];
+                writer.write("P|" + p.getId() + "|" + p.getElection().getId() + "|" + p.getName());
+                writer.newLine();
+            }
+            for (int i = 0; i < cc; i++) {
+                ElectionCandidate c = candidates[i];
+                writer.write("C|" + c.getId() + "|" + c.getPosition().getId() + "|" + c.getStudent().getId() + "|" + c.getVotes());
+                writer.newLine();
+            }
+            for (int i = 0; i < vc; i++) {
+                ElectionParticipation v = participation[i];
+                writer.write("V|" + v.getPosition().getId() + "|" + v.getStudent().getId());
+                writer.newLine();
+            }
             return true;
         } catch (IOException exception) {
             System.out.println("Could not save elections.txt: " + exception.getMessage());

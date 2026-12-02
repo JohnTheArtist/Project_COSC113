@@ -1,10 +1,10 @@
 // Project authors: Ange Maxime and Mbemba
 import java.io.File;
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
-import java.util.Scanner;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
 
 // Loads and saves user accounts and club assignments in TXT files.
 public class AccountFile {
@@ -12,9 +12,10 @@ public class AccountFile {
     public int loadUsers(User[] users, StudentManagement students, FacultyManagement faculty) {
         int count = 0;
         boolean hasAdmin = false;
-        try (Scanner reader = new Scanner(new File("users.txt"), "UTF-8")) {
-            while (reader.hasNextLine()) {
-                String[] fields = reader.nextLine().split("\\|", -1);
+        try (BufferedReader reader = new BufferedReader(new FileReader(new File("users.txt")))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] fields = line.split("\\|", -1);
                 if (fields.length != 4 || count == users.length) {
                     throw new IOException("Invalid user record or full array.");
                 }
@@ -41,7 +42,6 @@ public class AccountFile {
                 users[count++] = new User(fields[0], fields[1], role, fields[3]);
                 if (role.equals("ADMIN")) { hasAdmin = true; }
             }
-            if (reader.ioException() != null) { throw reader.ioException(); }
             if (!hasAdmin) { throw new IOException("An administrator account is required."); }
             return count;
         } catch (IOException exception) {
@@ -57,19 +57,15 @@ public class AccountFile {
                 && (second.equals("MEMBER") || second.equals("OFFICER")));
     }
 
-    // Writes used array entries to a temporary file before replacing the saved file.
+    // Rewrites the TXT file with the used array entries, using the class File I/O pattern.
     public boolean saveUsers(User[] users, int count) {
-        File temporary = new File("users.txt.tmp");
-        try {
-            try (PrintWriter writer = new PrintWriter(temporary, "UTF-8")) {
-                for (int i = 0; i < count; i++) {
-                    User user = users[i];
-                    writer.println(user.getUsername() + "|" + user.getPassword() + "|"
-                            + user.getRole() + "|" + user.getPersonId());
-                }
-                if (writer.checkError()) { throw new IOException("Writing accounts failed."); }
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("users.txt"))) {
+            for (int i = 0; i < count; i++) {
+                User user = users[i];
+                writer.write(user.getUsername() + "|" + user.getPassword() + "|"
+                        + user.getRole() + "|" + user.getPersonId());
+                writer.newLine();
             }
-            Files.move(temporary.toPath(), new File("users.txt").toPath(), StandardCopyOption.REPLACE_EXISTING);
             return true;
         } catch (IOException exception) {
             System.out.println("Could not save accounts: " + exception.getMessage());
@@ -81,9 +77,10 @@ public class AccountFile {
     public int loadAssignments(ClubAssignment[] assignments, User[] users, int userCount,
                                ClubManagement clubs, MembershipManagement memberships) {
         int count = 0;
-        try (Scanner reader = new Scanner(new File("club_assignments.txt"), "UTF-8")) {
-            while (reader.hasNextLine()) {
-                String[] fields = reader.nextLine().split("\\|", -1);
+        try (BufferedReader reader = new BufferedReader(new FileReader(new File("club_assignments.txt")))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] fields = line.split("\\|", -1);
                 if (fields.length != 2 || count == assignments.length) {
                     throw new IOException("Invalid assignment record or full array.");
                 }
@@ -104,7 +101,6 @@ public class AccountFile {
                 }
                 assignments[count++] = new ClubAssignment(user, club);
             }
-            if (reader.ioException() != null) { throw reader.ioException(); }
             return count;
         } catch (IOException exception) {
             System.out.println("Could not load club assignments: " + exception.getMessage());
@@ -112,18 +108,14 @@ public class AccountFile {
         }
     }
 
-    // Writes used array entries to a temporary file before replacing the saved file.
+    // Rewrites the TXT file with the used array entries, using the class File I/O pattern.
     public boolean saveAssignments(ClubAssignment[] assignments, int count) {
-        File temporary = new File("club_assignments.txt.tmp");
-        try {
-            try (PrintWriter writer = new PrintWriter(temporary, "UTF-8")) {
-                for (int i = 0; i < count; i++) {
-                    writer.println(assignments[i].getUser().getUsername() + "|"
-                            + assignments[i].getClub().getId());
-                }
-                if (writer.checkError()) { throw new IOException("Writing assignments failed."); }
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("club_assignments.txt"))) {
+            for (int i = 0; i < count; i++) {
+                writer.write(assignments[i].getUser().getUsername() + "|"
+                        + assignments[i].getClub().getId());
+                writer.newLine();
             }
-            Files.move(temporary.toPath(), new File("club_assignments.txt").toPath(), StandardCopyOption.REPLACE_EXISTING);
             return true;
         } catch (IOException exception) {
             System.out.println("Could not save assignments: " + exception.getMessage());

@@ -1,7 +1,5 @@
 // Project authors: Ange Maxime and Mbemba
 import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.format.DateTimeParseException;
 
 // Stores a club activity, its room, schedule, and participant limit.
 public class Activity {
@@ -50,19 +48,37 @@ public class Activity {
 
     // Checks both the date format and whether the calendar date exists.
     public static boolean isValidDate(String date) {
-        if (!date.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) { return false; }
-        try {
-            LocalDate.parse(date);
-            return true;
-        } catch (DateTimeParseException exception) {
-            return false;
+        if (date == null || date.length() != 10) { return false; }
+        if (date.charAt(4) != '-' || date.charAt(7) != '-') { return false; }
+        // All remaining characters must be digits.
+        for (int i = 0; i < date.length(); i++) {
+            if (i != 4 && i != 7) {
+                if (date.charAt(i) < '0' || date.charAt(i) > '9') { return false; }
+            }
         }
+        int year = Integer.parseInt(date.substring(0, 4));
+        int month = Integer.parseInt(date.substring(5, 7));
+        int day = Integer.parseInt(date.substring(8, 10));
+        if (month < 1 || month > 12) { return false; }
+        int[] daysInMonth = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+        // February has 29 days in a leap year.
+        if (year % 400 == 0 || (year % 4 == 0 && year % 100 != 0)) {
+            daysInMonth[1] = 29;
+        }
+        return day >= 1 && day <= daysInMonth[month - 1];
+    }
+
+    // Only the current computer date comes from the library; validation above is manual.
+    public static String today() {
+        return LocalDate.now().toString();
     }
 
     public boolean overlaps(String date, String start, String end) {
-        // Use the same interval rule as meetings; adjacent slots are allowed.
-        return this.date.equals(date) && LocalTime.parse(start).isBefore(LocalTime.parse(endTime))
-                && LocalTime.parse(end).isAfter(LocalTime.parse(startTime));
+        if (!this.date.equals(date) || !Meeting.validTimes(start, end)
+                || !Meeting.validTimes(startTime, endTime)) { return false; }
+        // Strict comparisons allow one reservation to start when another ends.
+        return Meeting.timeInMinutes(start) < Meeting.timeInMinutes(endTime)
+                && Meeting.timeInMinutes(end) > Meeting.timeInMinutes(startTime);
     }
 
     // Prints this object as readable console information.

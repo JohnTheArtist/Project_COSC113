@@ -1,6 +1,4 @@
 // Project authors: Ange Maxime and Mbemba
-import java.time.LocalTime;
-import java.time.format.DateTimeParseException;
 
 // Stores a club meeting, its agenda, schedule, and written report.
 public class Meeting {
@@ -66,18 +64,29 @@ public class Meeting {
 
     // Requires valid HH:mm times with the start before the end on the same day.
     public static boolean validTimes(String start, String end) {
-        if (!start.matches("[0-9]{2}:[0-9]{2}") || !end.matches("[0-9]{2}:[0-9]{2}")) { return false; }
-        try {
-            return LocalTime.parse(start).isBefore(LocalTime.parse(end));
-        } catch (DateTimeParseException exception) {
-            return false;
+        int startMinutes = timeInMinutes(start);
+        int endMinutes = timeInMinutes(end);
+        return startMinutes >= 0 && endMinutes >= 0 && startMinutes < endMinutes;
+    }
+
+    // Converts HH:mm into minutes after midnight, or -1 for invalid input.
+    public static int timeInMinutes(String time) {
+        if (time == null || time.length() != 5 || time.charAt(2) != ':') { return -1; }
+        for (int i = 0; i < time.length(); i++) {
+            if (i != 2 && (time.charAt(i) < '0' || time.charAt(i) > '9')) { return -1; }
         }
+        int hours = Integer.parseInt(time.substring(0, 2));
+        int minutes = Integer.parseInt(time.substring(3, 5));
+        if (hours > 23 || minutes > 59) { return -1; }
+        return hours * 60 + minutes;
     }
 
     public boolean overlaps(String date, String start, String end) {
+        if (!this.date.equals(date) || !validTimes(start, end)
+                || !validTimes(startTime, endTime)) { return false; }
         // Adjacent reservations are allowed: one can start when another ends.
-        return this.date.equals(date) && LocalTime.parse(start).isBefore(LocalTime.parse(endTime))
-                && LocalTime.parse(end).isAfter(LocalTime.parse(startTime));
+        return timeInMinutes(start) < timeInMinutes(endTime)
+                && timeInMinutes(end) > timeInMinutes(startTime);
     }
 
     // Prints this object as readable console information.

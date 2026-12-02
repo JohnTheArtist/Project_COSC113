@@ -69,7 +69,8 @@ NOTIONS A REVISER
 - Suppression : decaler a gauche, diminuer le compteur, vider la derniere case.
 - LocalDate : validation calendrier et comparaison avec la date du Mac.
 - Scanner : lecture du clavier ou des fichiers. Le Scanner clavier est partage.
-- PrintWriter + fichier .tmp : ecrire les nouvelles donnees avant de remplacer le TXT.
+- BufferedWriter + FileWriter : reecrire directement les donnees dans le TXT.
+  Voir SIMPLIFICATION_NOTES.txt pour la limite en cas d’erreur pendant l’ecriture.
 Aucun framework ni base de donnees n'est utilise dans le programme Java.
 
 FORMATS TXT (UTF-8, SANS ENTETE)

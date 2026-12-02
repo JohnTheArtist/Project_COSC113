@@ -12,7 +12,7 @@ are in the repository root. The original root Main was an empty starter;
 it is now the application entry point. There is only one source Main.java.
 
 1. Open the root folder as a project and allow IntelliJ to load it.
-2. In Project Structure, select an installed JDK (17 or newer; tested with 25).
+2. In Project Structure, select an installed JDK (18 or newer for default UTF-8; tested with 25).
    The inherited project setting names openjdk-26; select your local JDK if
    IntelliJ reports that this SDK is unavailable.
 3. Select the shared **BowieConnect** run configuration and click Run.
@@ -58,11 +58,19 @@ attendance and a report, FB003 was added, and E001 is now CLOSED. Use a new
 election to rehearse voting; the application does not reopen closed elections.
 Dates in the sample activities are in December 2026.
 
-The 276 automated checks passed on the earlier sample dataset. Several scripts
-assume that original dataset (including E001 in DRAFT), so running them against
-these post-demonstration records may fail fixture assumptions. They use temporary
-copies and do not modify the original TXT data. Their JDK path currently targets
-the development Mac and must be adapted on other machines.
+The 276 automated regression checks pass on the simplified implementation.
+Tests normalize temporary fixture copies (including restoring E001 to DRAFT),
+so they do not reset the live demonstration data. Write failures are tested
+with read-only TXT files. Test scripts currently target the development Mac's
+Temurin 25 path; adapt JDK on other machines.
+
+## Simplified course-style implementation
+
+See [SIMPLIFICATION_NOTES.txt](SIMPLIFICATION_NOTES.txt) for the exact changes,
+course-example connections, remaining library call and direct-write tradeoff.
+Older detailed PDFs and the Word report describe the previous implementation;
+their line numbers and temporary-file/date-validation explanations are stale.
+
 
 ## Review and remaining deliverables
 

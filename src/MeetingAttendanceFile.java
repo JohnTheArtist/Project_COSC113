@@ -1,19 +1,20 @@
 // Project authors: Ange Maxime and Mbemba
 import java.io.File;
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
-import java.util.Scanner;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
 
 // Loads and saves meeting attendance in a TXT file.
 public class MeetingAttendanceFile {
     // Reads and validates TXT records before storing objects in the array.
     public int load(MeetingAttendance[] attendance, Meeting[] meetings, int meetingCount, StudentManagement students) {
         int count = 0;
-        try (Scanner reader = new Scanner(new File("meeting_attendance.txt"), "UTF-8")) {
-            while (reader.hasNextLine()) {
-                String[] fields = reader.nextLine().split("\\|", -1);
+        try (BufferedReader reader = new BufferedReader(new FileReader(new File("meeting_attendance.txt")))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] fields = line.split("\\|", -1);
                 if (fields.length != 3 || count == attendance.length) {
                     throw new IOException("Invalid attendance record or array capacity exceeded.");
                 }
@@ -37,7 +38,6 @@ public class MeetingAttendanceFile {
                 // Historical attendance remains valid after a member leaves the club.
                 attendance[count++] = new MeetingAttendance(meeting, student, status);
             }
-            if (reader.ioException() != null) { throw reader.ioException(); }
             return count;
         } catch (IOException exception) {
             System.out.println("Could not load meeting_attendance.txt: " + exception.getMessage());
@@ -45,18 +45,14 @@ public class MeetingAttendanceFile {
         }
     }
 
-    // Writes used array entries to a temporary file before replacing the saved file.
+    // Rewrites the TXT file with the used array entries, using the class File I/O pattern.
     public boolean save(MeetingAttendance[] attendance, int count) {
-        File temporary = new File("meeting_attendance.txt.tmp");
-        try {
-            try (PrintWriter writer = new PrintWriter(temporary, "UTF-8")) {
-                for (int i = 0; i < count; i++) {
-                    writer.println(attendance[i].getMeeting().getId() + "|"
-                            + attendance[i].getStudent().getId() + "|" + attendance[i].getStatus());
-                }
-                if (writer.checkError()) { throw new IOException("Writing meeting attendance failed."); }
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("meeting_attendance.txt"))) {
+            for (int i = 0; i < count; i++) {
+                writer.write(attendance[i].getMeeting().getId() + "|"
+                        + attendance[i].getStudent().getId() + "|" + attendance[i].getStatus());
+                writer.newLine();
             }
-            Files.move(temporary.toPath(), new File("meeting_attendance.txt").toPath(), StandardCopyOption.REPLACE_EXISTING);
             return true;
         } catch (IOException exception) {
             System.out.println("Could not save meeting_attendance.txt: " + exception.getMessage());

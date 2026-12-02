@@ -1,3 +1,4 @@
+from fixtures import prepare_fixture
 """Election lifecycle, eligibility, snapshot integrity and output privacy checks."""
 from pathlib import Path
 import subprocess
@@ -29,6 +30,7 @@ def check(name,action):
         p=Path(tmp)
         for f in ROOT.glob('*.txt'):
             if f.name!='REVISION_ET_DEMO.txt': shutil.copyfile(f,p/f.name)
+        prepare_fixture(p)
         try:action(p)
         except Exception as e:raise AssertionError(name+': '+str(e)) from e
     passed+=1;print('PASS',name)
@@ -65,21 +67,21 @@ def removal_readdition(p):
     readonly(p,'13\n3\nE001\nP001\n0\n0\n','already voted',user='member',password='Member113!')
 
 def rollback_vote(p):
-    open_sample(p);(p/'elections.txt.tmp').mkdir()
+    open_sample(p);(p/'elections.txt').chmod(0o444)
     readonly(p,'13\n3\nE001\nP001\nCA001\nYES\n3\nE001\nP001\nCA002\nYES\n0\n0\n','Vote was not saved.',user='member',password='Member113!')
-    (p/'elections.txt.tmp').rmdir()
+    (p/'elections.txt').chmod(0o644)
     has(vote(p),'Vote saved.')
     has(run(p,'13\n10\nE001\nYES\n4\nE001\n0\n0\n'),'Total votes: 1')
 
 def rollback_setup(p):
-    (p/'elections.txt.tmp').mkdir()
+    (p/'elections.txt').chmod(0o444)
     readonly(p,'13\n5\nEX\nC001\nNew\n6\nE001\nChanged\n7\nE001\nPX\nOther\n8\nP002\nCX\nS001\n9\nE001\n2\nE001\n0\n0\n',
         'Election was not added.','Election title was not changed.','Position was not added.','Candidate was not added.','Voting was not opened.','Computer Science officer election | DRAFT')
 
 def rollback_close(p):
-    (p/'elections.txt.tmp').mkdir()
+    (p/'elections.txt').chmod(0o444)
     readonly(p,'13\n10\nE002\nYES\n4\nE002\n0\n0\n','Voting was not closed.','Results are unavailable')
-    (p/'elections.txt.tmp').rmdir()
+    (p/'elections.txt').chmod(0o644)
     has(run(p,'13\n3\nE002\nP003\nCA004\nYES\n0\n0\n','officer','Officer113!'),'Vote saved.')
 
 def setup_incomplete(p):

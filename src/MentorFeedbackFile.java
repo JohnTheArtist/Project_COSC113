@@ -1,19 +1,20 @@
 // Project authors: Ange Maxime and Mbemba
 import java.io.File;
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
-import java.util.Scanner;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
 
 // Loads and saves mentor feedback in a TXT file.
 public class MentorFeedbackFile {
     // Reads and validates TXT records before storing objects in the array.
     public int load(MentorFeedback[] feedback, ClubManagement clubs, FacultyManagement faculty) {
         int count = 0;
-        try (Scanner reader = new Scanner(new File("mentor_feedback.txt"), "UTF-8")) {
-            while (reader.hasNextLine()) {
-                String[] fields = reader.nextLine().split("\\|", -1);
+        try (BufferedReader reader = new BufferedReader(new FileReader(new File("mentor_feedback.txt")))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] fields = line.split("\\|", -1);
                 if (fields.length != 5 || count == feedback.length) {
                     throw new IOException("Invalid feedback record or array capacity exceeded.");
                 }
@@ -32,7 +33,6 @@ public class MentorFeedbackFile {
                 // Keep historical feedback even when the author's club assignment changes.
                 feedback[count++] = new MentorFeedback(fields[0], club, author, fields[3], fields[4]);
             }
-            if (reader.ioException() != null) { throw reader.ioException(); }
             return count;
         } catch (IOException exception) {
             System.out.println("Could not load mentor_feedback.txt: " + exception.getMessage());
@@ -40,19 +40,15 @@ public class MentorFeedbackFile {
         }
     }
 
-    // Writes used array entries to a temporary file before replacing the saved file.
+    // Rewrites the TXT file with the used array entries, using the class File I/O pattern.
     public boolean save(MentorFeedback[] feedback, int count) {
-        File temporary = new File("mentor_feedback.txt.tmp");
-        try {
-            try (PrintWriter writer = new PrintWriter(temporary, "UTF-8")) {
-                for (int i = 0; i < count; i++) {
-                    MentorFeedback item = feedback[i];
-                    writer.println(item.getId() + "|" + item.getClub().getId() + "|" + item.getAuthor().getId()
-                            + "|" + item.getDate() + "|" + item.getComment());
-                }
-                if (writer.checkError()) { throw new IOException("Writing mentor feedback failed."); }
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("mentor_feedback.txt"))) {
+            for (int i = 0; i < count; i++) {
+                MentorFeedback item = feedback[i];
+                writer.write(item.getId() + "|" + item.getClub().getId() + "|" + item.getAuthor().getId()
+                        + "|" + item.getDate() + "|" + item.getComment());
+                writer.newLine();
             }
-            Files.move(temporary.toPath(), new File("mentor_feedback.txt").toPath(), StandardCopyOption.REPLACE_EXISTING);
             return true;
         } catch (IOException exception) {
             System.out.println("Could not save mentor_feedback.txt: " + exception.getMessage());

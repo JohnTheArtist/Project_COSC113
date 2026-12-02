@@ -28,3 +28,6 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+# Python test cache
+__pycache__/
+*.pyc

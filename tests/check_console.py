@@ -1,3 +1,4 @@
+from fixtures import prepare_fixture
 """Console regression checks. Compile and run only in temporary directories."""
 from pathlib import Path
 import os
@@ -33,6 +34,7 @@ def check(name, action):
     with tempfile.TemporaryDirectory(prefix='bowie-test-') as tmp:
         folder = Path(tmp)
         fixture(folder)
+        prepare_fixture(folder)
         try: action(folder)
         except Exception as e: raise AssertionError(name+': '+str(e)) from e
     passed += 1
@@ -53,7 +55,7 @@ def removal(folder):
     contains(run(folder, login('3\n2\nC001\n0\n0\n')), 'Total members: 1')
 
 def failed_removal(folder):
-    (folder/'memberships.txt.tmp').mkdir()
+    (folder/'memberships.txt').chmod(0o444)
     readonly(folder, login('3\n4\nS002\nC001\nYES\n2\nC001\n0\n0\n'),
              'The membership was not removed.', 'Total members: 2')
 
@@ -78,12 +80,12 @@ def password_change(folder):
     contains(run(folder, login('0\n','member','Changed113!')), 'Signed in: member | MEMBER')
 
 def failed_account_write(folder):
-    (folder/'users.txt.tmp').mkdir()
+    (folder/'users.txt').chmod(0o444)
     readonly(folder, login('7\n3\nmember\nChanged113!\n7\nmember\nOFFICER\n2\nnew\nDemo113!\nMEMBER\nS003\n0\nL\nmember\nMember113!\n0\n'),
              'Password was not changed.', 'Role was not changed.', 'Account was not added.', 'Signed in: member | MEMBER')
 
 def failed_assignment_write(folder):
-    (folder/'club_assignments.txt.tmp').mkdir()
+    (folder/'club_assignments.txt').chmod(0o444)
     readonly(folder, login('7\n4\nmentor\nC003\n5\nmentor\nC001\n6\n0\n0\n'),
              'Assignment was not added.', 'Assignment was not removed.', 'Assignments: 3')
 
@@ -117,7 +119,7 @@ def activity_roundtrip(folder):
     contains(run(folder, login('5\n3\nA004\n0\n0\n')), 'Updated Workshop', 'Present: 1','Available places: 1')
 
 def registration_rollback(folder):
-    (folder/'activity_registrations.txt.tmp').mkdir()
+    (folder/'activity_registrations.txt').chmod(0o444)
     readonly(folder, login('5\n1\nS003\nA001\n2\nS001\nA001\n1\n5\nS002\nA001\nYES\n3\nA001\n0\n0\n'),
              'The activity registration was not added.', 'Attendance was not changed.',
              'The registration was not cancelled.', 'Registered participants: 2', 'Present: 0')
@@ -163,7 +165,7 @@ def full_registrations(folder, overflow=False):
     readonly(folder,login('5\n1\n0\n0\n'),'Startup stopped.' if overflow else 'The registration array is full.')
 
 def existing_rollback(folder):
-    for name in ['clubs','students','faculty','activities']: (folder/(name+'.txt.tmp')).mkdir()
+    for name in ['clubs','students','faculty','activities']: (folder/(name+'.txt')).chmod(0o444)
     readonly(folder,login('1\n3\nC004\nClub\n4\nC001\nChanged\n0\n2\n3\nS004\nStudent\n4\nS001\nChanged\n0\n6\n3\nF003\nFaculty\n4\nF001\nChanged\n0\n4\n3\nA004\nC001\nTitle\n2028-01-01\nR001\n08:00\n09:00\n10\n4\nA001\nChanged\n2028-01-01\nR001\n08:00\n09:00\n20\n0\n0\n'),
              'The club was not added.', 'The club name was not changed.',
              'The student was not added.', 'The student name was not changed.',

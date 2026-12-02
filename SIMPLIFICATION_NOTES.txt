@@ -1,0 +1,58 @@
+BOWIECONNECT - CODE SIMPLIFICATION / SIMPLIFICATION DU CODE
+2 December 2026
+
+ENGLISH
+The 42 classes and required console features remain. This revision simplifies
+implementation techniques, not the assignment's business rules.
+
+1. All 12 file classes now read with BufferedReader + FileReader and write
+   with BufferedWriter + FileWriter. This follows the local FileO_Exercise and
+   COSC113_Lab6_FileIO examples. There are 13 data files (accounts use two).
+   PrintWriter, checkError(), Files.move and temporary replacement are removed.
+2. Date validation uses length, charAt, substring, Integer.parseInt, an array
+   of month lengths and if statements. Leap-year rules remain enforced.
+3. Time validation converts HH:mm to integer minutes. Ordinary comparisons
+   preserve conflict detection and allow adjacent reservations.
+4. Upcoming dates use compareTo on validated, zero-padded YYYY-MM-DD strings.
+5. Activity.today() isolates the remaining LocalDate.now().toString() call.
+   This obtains the computer date for upcoming events and feedback timestamps.
+   It is a small library call, not a claim that this API was taught in class.
+6. oldName/oldStatus and similar variables remain: these use basic assignments
+   and if/else to restore memory if saving reports an error.
+7. The pipe split("\\|", -1) remains to read the existing TXT format and retain
+   empty report columns. It is explained explicitly; matches() validation is gone.
+
+Tradeoff: direct FileWriter writing is simpler but can leave a partial file if
+writing fails after opening it. Restoring memory cannot repair such a file.
+Use classroom demonstration copies and keep a backup of the TXT files.
+FileReader/FileWriter use the JVM's default character encoding. Use JDK 18+
+(default UTF-8), such as the tested Temurin 25, for these UTF-8 data files.
+
+The 276 regression scenarios pass on normalized TEMPORARY test fixtures.
+The live post-demonstration data is not reset. Read-only file permissions now
+simulate write failures instead of blocking the obsolete .tmp paths.
+DateChecks.java additionally checks date/time validation against the Java date
+library in test code, including leap years and reservation boundaries.
+
+The previously generated detailed PDFs and Word report describe the earlier
+implementation. Their source line numbers and temporary-file/date-API sections
+are no longer current. Use this note and current src files for these changes;
+do not present the old documentation as an exact description of this revision.
+
+FRANCAIS
+Les 42 classes et les fonctionnalites console sont conservees. On simplifie
+les techniques, sans retirer les regles demandees.
+- Fichiers : BufferedReader/FileReader et BufferedWriter/FileWriter, comme dans
+  les exercices locaux. Plus de PrintWriter, checkError ou Files.move.
+- Dates : caracteres, sous-chaines, entiers, tableau des jours et conditions.
+- Horaires : conversion en minutes et comparaisons numeriques.
+- Date du jour : un seul appel LocalDate.now(), isole dans Activity.today().
+  Cette API n'est pas attribuee au professeur sans preuve.
+- oldName et les autres sauvegardes en memoire restent : variables + if/else.
+- Le split du separateur pipe reste pour conserver le format des fichiers.
+
+Limite : l'ecriture directe est moins protectrice en cas d'interruption pendant
+une sauvegarde. Garder une copie des TXT. Utiliser JDK 18+ pour l'UTF-8 par defaut.
+Les 276 scenarios passent sur des copies de test. Les donnees de demonstration
+n'ont pas ete reinitialisees. Les anciens PDF et le rapport Word decrivent la
+version precedente ; leurs numeros de ligne et certaines explications ont change.

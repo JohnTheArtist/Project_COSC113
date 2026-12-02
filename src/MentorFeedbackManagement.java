@@ -1,5 +1,4 @@
 // Project authors: Ange Maxime and Mbemba
-import java.time.LocalDate;
 import java.util.Scanner;
 
 // Lets assigned mentors write feedback and authorized users read it.
@@ -109,7 +108,7 @@ public class MentorFeedbackManagement {
         // The signed-in account determines the author; users cannot choose another author.
         Faculty author = faculty.searchFaculty(access.getCurrentUser().getPersonId());
         if (author == null) { System.out.println("Faculty author not found."); return; }
-        feedback[count++] = new MentorFeedback(id, club, author, LocalDate.now().toString(), comment);
+        feedback[count++] = new MentorFeedback(id, club, author, Activity.today(), comment);
         if (file.save(feedback, count)) { System.out.println("Recommendation added and saved."); }
         else { feedback[--count] = null; System.out.println("Recommendation was not added."); }
     }

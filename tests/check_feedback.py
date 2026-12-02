@@ -1,3 +1,4 @@
+from fixtures import prepare_fixture
 """Mentor feedback regression checks using temporary copies of the data."""
 from pathlib import Path
 from datetime import date
@@ -30,6 +31,7 @@ def check(name,action):
         p=Path(tmp)
         for f in ROOT.glob('*.txt'):
             if f.name!='REVISION_ET_DEMO.txt': shutil.copyfile(f,p/f.name)
+        prepare_fixture(p)
         try: action(p)
         except Exception as e: raise AssertionError(name+': '+str(e)) from e
     passed+=1;print('PASS',name)
@@ -57,7 +59,7 @@ def reassignment(p):
     assert 'FB001|C001|F001|' in (p/'mentor_feedback.txt').read_text()
 
 def rollback(p):
-    (p/'mentor_feedback.txt.tmp').mkdir()
+    (p/'mentor_feedback.txt').chmod(0o444)
     out=readonly(p,'12\n4\nFB003\nC001\nNew text\n5\nFB001\nEdited text\n1\n0\n0\n',
         'Recommendation was not added.','Recommendation was not changed.','Feedback records: 2','Recommendation: Include array')
     assert 'Recommendation: Edited text' not in out and 'Recommendation: New text' not in out

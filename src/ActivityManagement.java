@@ -1,6 +1,5 @@
 // Project authors: Ange Maxime and Mbemba
 import java.util.Scanner;
-import java.time.LocalDate;
 
 // Manages club activities and checks room reservations and capacities.
 public class ActivityManagement {
@@ -230,11 +229,12 @@ public class ActivityManagement {
     // Lists activities dated today or later using the computer date.
     public void displayUpcomingActivities() {
         if (access == null || !access.require(dataLoaded && access.getCurrentUser() != null)) { return; }
-        LocalDate today = LocalDate.now();
+        // YYYY-MM-DD has fixed-width fields, so text order matches date order.
+        String today = Activity.today();
         int count = 0;
         for (int i = 0; i < activityCount; i++) {
             // This date-based list includes all activities scheduled for today.
-            if (!LocalDate.parse(activities[i].getDate()).isBefore(today)) {
+            if (activities[i].getDate().compareTo(today) >= 0) {
                 activities[i].displayInfo();
                 count++;
             }

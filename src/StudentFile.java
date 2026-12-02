@@ -1,10 +1,10 @@
 // Project authors: Ange Maxime and Mbemba
 import java.io.File;
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
-import java.util.Scanner;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
 
 // Loads and saves students in a TXT file.
 public class StudentFile {
@@ -19,9 +19,9 @@ public class StudentFile {
 
         int count = 0;
         int lineNumber = 0;
-        try (Scanner reader = new Scanner(file, "UTF-8")) {
-            while (reader.hasNextLine()) {
-                String line = reader.nextLine();
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
                 lineNumber++;
                 // Keep empty fields so incomplete records can be detected.
                 String[] fields = line.split("\\|", -1);
@@ -45,9 +45,6 @@ public class StudentFile {
                 students[count] = new Student(id, name);
                 count++;
             }
-            if (reader.ioException() != null) {
-                throw reader.ioException();
-            }
             return count;
         } catch (IOException exception) {
             System.out.println("Could not load students.txt: " + exception.getMessage());
@@ -55,21 +52,13 @@ public class StudentFile {
         }
     }
 
-    // Writes used array entries to a temporary file before replacing the saved file.
+    // Rewrites the TXT file with the used array entries, using the class File I/O pattern.
     public boolean saveStudents(Student[] students, int count) {
-        // Write a temporary file before replacing the saved records.
-        File temporaryFile = new File("students.txt.tmp");
-        try {
-            try (PrintWriter writer = new PrintWriter(temporaryFile, "UTF-8")) {
-                for (int i = 0; i < count; i++) {
-                    writer.println(students[i].getId() + "|" + students[i].getName());
-                }
-                if (writer.checkError()) {
-                    throw new IOException("Error while writing student records.");
-                }
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("students.txt"))) {
+            for (int i = 0; i < count; i++) {
+                writer.write(students[i].getId() + "|" + students[i].getName());
+                writer.newLine();
             }
-            Files.move(temporaryFile.toPath(), file.toPath(),
-                    StandardCopyOption.REPLACE_EXISTING);
             return true;
         } catch (IOException exception) {
             System.out.println("Could not save students.txt: " + exception.getMessage());

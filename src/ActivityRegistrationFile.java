@@ -1,10 +1,10 @@
 // Project authors: Ange Maxime and Mbemba
 import java.io.File;
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
-import java.util.Scanner;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
 
 // Loads and saves activity registrations in a TXT file.
 public class ActivityRegistrationFile {
@@ -19,9 +19,10 @@ public class ActivityRegistrationFile {
         }
         int count = 0;
         int lineNumber = 0;
-        try (Scanner reader = new Scanner(file, "UTF-8")) {
-            while (reader.hasNextLine()) {
-                String[] fields = reader.nextLine().split("\\|", -1);
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] fields = line.split("\\|", -1);
                 lineNumber++;
                 if (fields.length != 3) {
                     System.out.println("Invalid registration record on line " + lineNumber);
@@ -51,7 +52,6 @@ public class ActivityRegistrationFile {
                 registrations[count] = new ActivityRegistration(student, activity, status);
                 count++;
             }
-            if (reader.ioException() != null) { throw reader.ioException(); }
             return count;
         } catch (IOException exception) {
             System.out.println("Could not load activity registrations: " + exception.getMessage());
@@ -59,19 +59,15 @@ public class ActivityRegistrationFile {
         }
     }
 
-    // Writes used array entries to a temporary file before replacing the saved file.
+    // Rewrites the TXT file with the used array entries, using the class File I/O pattern.
     public boolean saveRegistrations(ActivityRegistration[] registrations, int count) {
-        File temporaryFile = new File("activity_registrations.txt.tmp");
-        try {
-            try (PrintWriter writer = new PrintWriter(temporaryFile, "UTF-8")) {
-                for (int i = 0; i < count; i++) {
-                    ActivityRegistration registration = registrations[i];
-                    writer.println(registration.getStudent().getId() + "|"
-                            + registration.getActivity().getId() + "|" + registration.getStatus());
-                }
-                if (writer.checkError()) { throw new IOException("Error while writing registrations."); }
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("activity_registrations.txt"))) {
+            for (int i = 0; i < count; i++) {
+                ActivityRegistration registration = registrations[i];
+                writer.write(registration.getStudent().getId() + "|"
+                        + registration.getActivity().getId() + "|" + registration.getStatus());
+                writer.newLine();
             }
-            Files.move(temporaryFile.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
             return true;
         } catch (IOException exception) {
             System.out.println("Could not save activity registrations: " + exception.getMessage());

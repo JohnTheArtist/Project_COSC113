@@ -1,3 +1,4 @@
+from fixtures import prepare_fixture
 """Shared activity/meeting reservation tests, isolated from live data."""
 from pathlib import Path
 from datetime import date, timedelta
@@ -32,6 +33,7 @@ def check(name,action):
         p=Path(tmp)
         for f in ROOT.glob('*.txt'):
             if f.name!='REVISION_ET_DEMO.txt': shutil.copyfile(f,p/f.name)
+        prepare_fixture(p)
         try: action(p)
         except Exception as e: raise AssertionError(name+': '+str(e)) from e
     passed+=1
@@ -56,7 +58,7 @@ def same_session_refs(p):
     has(run(p,commands),'Activity updated and saved.','Computer Lab 2','Registered participants: 2','Available places: 20')
 
 def rollback(p):
-    (p/'activities.txt.tmp').mkdir()
+    (p/'activities.txt').chmod(0o444)
     before=snapshot(p)
     commands=update(day='2028-04-01',room='R002',capacity=22).removesuffix('0\n')+'5\n3\nA001\n0\n0\n'
     out=run(p,commands)
@@ -71,7 +73,7 @@ def release_old_slot(p):
     unchanged(p,meeting(day='2028-04-01').replace('MX\n','MY\n'),'already reserved')
 
 def failed_move_keeps_old_slot(p):
-    (p/'activities.txt.tmp').mkdir()
+    (p/'activities.txt').chmod(0o444)
     unchanged(p,update(day='2028-04-01'),'Activity changes were cancelled.')
     unchanged(p,meeting(),'already reserved')
     has(run(p,meeting(day='2028-04-01')),'Meeting scheduled and saved.')

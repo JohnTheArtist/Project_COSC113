@@ -283,7 +283,7 @@ public class ElectionManagement {
         if (confirmation == null || !confirmation.equals("YES")) { System.out.println("Vote cancelled."); return; }
         c.setVotes(c.getVotes() + 1);
         participation[participationCount++] = new ElectionParticipation(p, voter);
-        // One file replacement commits both changes; undo both if writing fails.
+        // Save the tally and participation together; restore memory if saving fails.
         if (save()) { System.out.println("Vote saved. Results will be available after voting closes."); }
         else {
             c.setVotes(c.getVotes() - 1);

@@ -1,3 +1,4 @@
+from fixtures import prepare_fixture
 """Meeting and location integration checks on temporary copies only."""
 from pathlib import Path
 import subprocess
@@ -32,6 +33,7 @@ def check(name,action):
         p=Path(tmp)
         for f in ROOT.glob('*.txt'):
             if f.name!='REVISION_ET_DEMO.txt': shutil.copyfile(f,p/f.name)
+        prepare_fixture(p)
         try: action(p)
         except Exception as e: raise AssertionError(name+': '+str(e)) from e
     passed+=1
@@ -52,7 +54,7 @@ def boundary(p,start,end):
     has(run(p,'11\n2\nM004\n0\n0\n'),start+'-'+end)
 
 def rollback(p):
-    (p/'meetings.txt.tmp').mkdir()
+    (p/'meetings.txt').chmod(0o444)
     readonly(p,add('16:00','17:00'),'Meeting was not added.')
     output=readonly(p,'11\n5\nM001\nR002\n2028-01-01\n10:00\n11:00\n20\nChanged agenda\n7\nM001\nChanged summary\nChanged decisions\nChanged actions\n2\nM001\n0\n0\n',
         'Meeting was not changed.','Meeting report was not changed.','2026-11-30 14:00-15:00',
@@ -60,13 +62,13 @@ def rollback(p):
     assert 'Agenda: Changed agenda' not in output
 
 def location_rollback(p):
-    (p/'locations.txt.tmp').mkdir()
+    (p/'locations.txt').chmod(0o444)
     output=readonly(p,'10\n2\nR005\nNew Room\n20\n3\nR001\nChanged Room\n50\n1\n0\n0\n',
         'Location was not added.','Location was not changed.','R001 - Library Room 101 | Room capacity: 30')
     assert 'R005 - ' not in output
 
 def attendance_rollback(p):
-    (p/'meeting_attendance.txt.tmp').mkdir()
+    (p/'meeting_attendance.txt').chmod(0o444)
     readonly(p,'11\n6\nM002\nS001\nPRESENT\n6\nM001\nS002\nPRESENT\n2\nM001\n0\n0\n',
         'Attendance was not added.','Attendance was not changed.','Recorded present: 1 | Recorded absent: 1')
 
