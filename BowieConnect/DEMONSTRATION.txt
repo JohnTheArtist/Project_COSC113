@@ -1,0 +1,65 @@
+BOWIECONNECT - PARCOURS DE DEMONSTRATION
+
+PREPARATION
+Executer Main.java avec BowieConnect comme working directory.
+Pour repeter sans changer les donnees personnelles, utiliser une copie complete
+du dossier BowieConnect. Les ajouts, modifications et votes y seront persistants.
+Les exemples ci-dessous supposent les comptes et IDs d'exemple encore presents.
+Si CD01 existe deja, choisir un nouvel ID. Ne pas fermer une election reelle
+pour repeter : sa fermeture est definitive dans l'interface.
+
+1. CHARGEMENT, AJOUT, MODIFICATION ET SAUVEGARDE
+Connexion admin / Admin113!
+Menu 1 (clubs), puis 1 : montrer les clubs precharges.
+Option 3 : ID CD01, nom Demo Club. Attendre Club added and saved.
+Option 4 : CD01, nouveau nom Demo Club Updated.
+Option 2 : CD01, verifier le nouveau nom.
+Option 0 (retour), puis 0 (quitter).
+Relancer Main, se reconnecter, menu 1 puis 2 puis CD01.
+Le nom modifie est recharge depuis clubs.txt. Montrer le fichier si utile.
+Expliquer : les objets sont en memoire pendant l'execution; les TXT permettent
+la persistence entre deux executions. Aucun bouton Save supplementaire.
+
+2. ROLES, RAPPORTS ET FEEDBACK
+Revenir au menu principal puis L pour changer de compte.
+mentor / Mentor113! : option 8 montre C001 et C002.
+Option 11 permet de consulter les reunions et leurs rapports.
+Option 12 permet de consulter et rediger les recommandations du mentor.
+member / Member113! : les commandes administratives sont interdites.
+Option 9 montre les activites a venir selon la date du Mac.
+Apres decembre 2026, preparer une activite future sur la copie de demonstration.
+
+3. RESERVATIONS ET CAPACITES
+admin / Admin113!, menu 4 puis 2 puis A001 : montrer lieu, horaires, capacite.
+Menu principal 11, option 4 : nouvelle reunion MX, C001, R001,
+2026-12-05, 15:00, 16:00 : conflit avec A001 dans les donnees d'exemple.
+Le programme doit refuser le chevauchement. Adapter si les donnees ont change.
+Consulter le rapport M001 pour discussions, decisions, actions et presences.
+
+4. ELECTION ET VOTE UNIQUE (SUR COPIE)
+officer / Officer113!, menu 13, option 2 puis E001 : bulletin DRAFT.
+Option 9 puis E001 : ouvrir. Revenir (0) puis se deconnecter (L).
+member / Member113!, menu 13, option 3, E001, P001, CA001, YES.
+Reessayer option 3, E001, P001 : second vote refuse.
+Option 4, E001 : resultats indisponibles tant que le vote est ouvert.
+Quitter et relancer : le meme membre ne peut toujours pas revoter pour P001.
+officer / Officer113!, menu 13, option 10, E001, YES : fermer.
+Option 4, E001 : resultats par candidat, sans associer electeur et choix.
+Expliquer : participation = position + etudiant; total = compteur du candidat.
+Pour une consultation sans changement : E003 contient un exemple d'egalite.
+
+VIDEO ET PRESENTATION
+La video doit montrer au minimum view, add, edit et save, puis le rechargement.
+Le parcours 1 fournit cette sequence. Ajouter les autres parcours pour montrer
+les fonctions principales selon le temps accorde par le professeur.
+Aucune video n'a ete enregistree automatiquement : l'equipe doit la produire,
+la regarder pour verifier image/son et la remettre avec les autres livrables.
+
+FICHE ORALE
+- Main lance BowieConnect, qui charge les managers dans l'ordre des dependances.
+- Model : donnees d'un objet. Management : regles et menus. File : lecture/ecriture.
+- Un array contient les objets; count indique combien de cases sont utilisees.
+- Un getter permet de lire un attribut private sans acces direct au champ.
+- Le role et les affectations controlent les actions autorisees.
+- Un rollback remet l'ancienne valeur si la sauvegarde echoue.
+- Un vote unique se verifie sur le couple position/etudiant, pas sur le candidat.

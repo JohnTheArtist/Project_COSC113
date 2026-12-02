@@ -1,0 +1,5 @@
+R001|Library Room 101|30
+R002|Computer Lab 2|24
+R003|Student Center Room 3|40
+M001|Library Room 202|20
+R004|Campus Field|30

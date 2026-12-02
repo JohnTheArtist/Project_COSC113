@@ -1,0 +1,4 @@
+C001|Computer Science Club
+C002|Cybersecurity Club
+C003|Bulldog Soccer Club
+CD01|Demo Club Updated

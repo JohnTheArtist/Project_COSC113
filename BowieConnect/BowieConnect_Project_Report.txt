@@ -1,0 +1,90 @@
+BowieConnect Project Report
+
+COSC 113 — University Student Club and Activity Management System
+Project 4
+Ange Maxime and Mbemba
+December 1, 2026
+
+1. Project Overview
+
+BowieConnect is a Java console application for managing university student clubs. It brings together clubs, students, faculty, memberships, activities, meetings, mentor feedback, and elections. The implementation follows the Project 4 assignment and the course requirements for object arrays, prepopulated data files, and persistent file management [1–2].
+
+The application supports four roles. System Administrators manage clubs, students, faculty, accounts, and club assignments. Faculty Mentors review their assigned clubs and provide recommendations. Club Officers manage members, schedules, attendance, reports, and elections for their assigned clubs. Club Members register for activities and vote in elections for which they are eligible.
+
+2. Program Organization and Storage
+
+Main starts BowieConnect, which connects the managers and presents the login screen. Model classes, such as Club, Student, Meeting, and Election, store information about individual objects. Management classes contain menus and business rules. File classes read and write TXT records. AccessControl checks roles and club assignments before restricted operations.
+
+Fixed-size arrays hold the objects during execution. A count records the number of occupied entries. Searches use loops over those entries, and additions check the array limit. Private attributes are accessed through methods. Short English comments explain class responsibilities and important operations; each Java source file also has an author comment.
+
+At startup, prepopulated TXT files load existing records automatically. Separate files store clubs, students, faculty, memberships, users, club assignments, locations, activities, activity registrations, meetings, meeting attendance, and mentor feedback. Elections, positions, candidates, vote totals, and participation markers are stored together in elections.txt.
+
+Related records use IDs in the files and references to existing objects in memory. For example, a registration refers to a Student and an Activity. The program loads these objects before loading the links between them. Saved changes are reloaded when the program starts again.
+
+3. Addressed Challenges
+
+Keeping memory and files consistent. An addition or update must remain consistent after saving. File classes write the used entries to a temporary file before replacing the stored file. Management classes restore the previous in-memory values if saving fails. This also preserves unrelated records instead of saving only the changed object.
+
+Maintaining links between objects. Clubs, students, and other referenced objects are loaded before dependent records. Invalid references are rejected. Updating an existing object preserves its links: changing an activity does not create a replacement activity that leaves registrations pointing to outdated information.
+
+Validating input and array limits. The application checks required fields, duplicate identifiers, numeric capacities, dates, times, and available array space. The record separator is rejected in text fields. Missing or invalid required files stop startup with an error rather than silently creating an empty replacement dataset.
+
+Enforcing role and club permissions. Hiding an option is not sufficient to prevent access. Restricted operations also check the user’s role and assignments. In the manual demonstration, the mentor could review A001 for an assigned club, but A003 and administrator club management were denied.
+
+Preventing scheduling conflicts. Meetings and activities share campus locations. Both types of reservations are checked for overlapping times on the same date in the same room. A booking may start when another ends. Capacity checks prevent a reservation from exceeding the room limit and protect existing registrations or recorded attendance during relevant updates.
+
+Handling registrations and attendance. Duplicate student/activity registrations are rejected. Members act using their logged-in identity. Cancellation removes the selected registration while retaining other entries. A missing meeting attendance record is not counted as an absence; PRESENT and ABSENT must be recorded explicitly.
+
+Enforcing one vote per position. Before accepting a vote, ElectionManagement checks current membership, the OPEN election status, and the candidate’s position. It searches participation records for the same student and position. This prevents another vote for that position even after restart. Different positions have separate participation checks.
+
+Saving election data and releasing results. A vote updates the candidate total and adds a participation marker. Both are saved in one election file; both changes are reversed if saving fails. Participation markers do not store the selected candidate. Results are displayed only after closing, and the program handles ties and positions with no votes without selecting an arbitrary winner.
+
+4. Unaddressed Challenges and Limitations
+
+Account security. Passwords are stored as plain text for this classroom simulation, and password input is visible in the console. Password hashing, concealed entry, account recovery, and production authentication controls are not implemented.
+
+Election privacy outside the application. The results menu hides totals until an election closes, and the results display does not associate voters with candidates. However, someone with access to the local files can read totals before closing. Comparing file versions or observing console input can reveal information. The system does not provide cryptographic ballot secrecy.
+
+Concurrent use and recovery. The program is intended for one running instance. Temporary-file saving and in-memory restoration handle ordinary write failures, but do not provide database transactions, simultaneous-user coordination, or guaranteed recovery from every crash. Backups are still useful.
+
+Time and attendance rules. Upcoming activities are filtered by date, so an activity that ended earlier today can still appear. A reservation must start and end on the same day; overnight reservations are unsupported. Attendance is entered manually, including the fictional demonstration records, rather than being automatically restricted by the event date.
+
+Data and election policies. Array capacities are fixed. Several IDs and relationships remain unchanged after creation to preserve links. Voting eligibility uses membership at the time of voting instead of a frozen electoral roll. A tied election is reported but does not automatically trigger a runoff or assign club officers.
+
+5. Unfinished Features
+
+The mandatory functional areas identified in the supplied assignment are implemented in the console version. This statement concerns the reviewed scope and does not imply that every possible input or use case is error-free. The following features are not implemented:
+
+Optional graphical interface. No Swing or JavaFX interface has been added. The course identifies a functional GUI as an optional three-point bonus; the console remains the required interface [2].
+
+Additional editing and deletion. Draft election positions and candidates can be added, but cannot be edited or deleted through the current menus. General deletion of clubs and students is not provided. The required removal of club memberships is supported.
+
+Production extensions. Encrypted or hashed credential storage, concurrent access, automatic runoff handling, and automatic appointment of election winners are outside the current implementation.
+
+The live demonstration has been rehearsed. Recording and submitting the required video and assembling the final submission remain separate deliverable tasks; they are not additional console features.
+
+6. Testing and Demonstration Results
+
+On December 1, 2026, javac -Xlint:all compiled without errors or warnings. Automated tests passed 276 checks: console (68), meetings (62), scheduling (47), feedback (33), and elections (66). External Python scripts used temporary data copies to test permissions, persistence, validation, array bounds, conflicts, duplicate votes, and failed-save recovery.
+
+The subsequent manual rehearsal confirmed the following behaviors using fictional demonstration data:
+
+Club persistence and access. CD01 was added, renamed to Demo Club Updated, and confirmed after restarting. The mentor saw C001 and C002, could read A001’s report, and was denied administrator actions and A003’s report.
+
+Registration and scheduling. S002 registered for A003, a duplicate was refused, and cancellation left A001 intact. Lowercase yes did not confirm cancellation because the prompt requires YES. A meeting overlapping A001 was refused; capacity 31 was refused for a 30-place room. MX01 was then saved from 16:00 to 17:00 with capacity 10.
+
+Reports and feedback. MX01 displayed its agenda, discussion summary, decisions, and action items. After explicitly recording both entries, S001 appeared PRESENT and S002 ABSENT. Feedback FB003 appeared with author F001 and an automatically recorded creation date, alongside the existing recommendations.
+
+Elections. E001 was opened and a demonstration vote recorded. A second vote for P001 was refused, including in the restart-check sequence. Results were unavailable while voting remained open. After closure, Alex Carter had one vote for President, and Secretary had no votes and no winner.
+
+These results support the tested behaviors. They do not prove that the program is free of all defects or replace the required live demonstration and recorded video.
+
+7. Resources Used and Assistance
+
+[1] Course assignment handout, Allocated Projects.pdf, page 3: Project 4, University Student Club and Activity Management System, team Ange maxime and Mbemba. This document defines the project’s roles and functional requirements.
+
+[2] Course handout, Course Project Requirement and Deliberables.pdf, pages 1–2. This document defines data loading, persistence, validation, source comments, the optional GUI, and the required deliverables.
+
+[3] OpenAI, ChatGPT and Codex (https://chatgpt.com/). AI assistance was used for code development and revision, explanations, test preparation, troubleshooting, and preparation of this report. The student performed the guided manual console tests and reviewed the explanations.
+
+This list covers the resources confirmed in the available development record. Any additional resources independently used by either team member must be added before submission.

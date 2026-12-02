@@ -1,0 +1,77 @@
+BOWIECONNECT - PROJECT REPORT DRAFT
+Authors: Ange Maxime and Mbemba
+Review date: December 1, 2026
+Review and personalize this draft before submission.
+
+1. PROJECT AND IMPLEMENTED REQUIREMENTS
+BowieConnect is a Java console simulation of university club management.
+It loads prepopulated TXT files into fixed-size object arrays at startup.
+Authentication supports Administrator, Faculty Mentor, Club Officer and
+Club Member. Permissions depend on the role and assigned club.
+Administrators manage clubs, students, faculty, accounts and assignments.
+Officers manage memberships, activities, meeting agendas, attendance and
+meeting reports. Mentors review their assigned clubs and write feedback.
+Members register for activities and vote in eligible club elections.
+Room reservations are checked across meetings and activities; capacities
+are checked against rooms, registrations and recorded meeting attendance.
+Election positions and candidates are configured before opening voting.
+A participation record prevents a second vote for the same position,
+including after restart. Results are displayed only after closing voting.
+
+2. ADDRESSED TECHNICAL CHALLENGES
+- Related records: objects refer to shared club, student and location objects.
+  Files store IDs; referenced objects are loaded before dependent records.
+- Persistence: changed records are saved through temporary files. Failed
+  writes restore the corresponding in-memory changes. Other records are kept.
+- Validation: duplicate IDs, invalid references, malformed dates and times,
+  invalid capacities and full arrays are rejected. Invalid required files
+  stop startup rather than silently replacing stored records.
+- Scheduling: overlapping reservations are rejected even across clubs and
+  across the meeting and activity modules. Adjacent time slots are allowed.
+- Voting: candidate totals and participation records share one file snapshot.
+  A failed save restores both. Participation does not store the chosen candidate.
+Personalize this section with the difficulties each team member actually faced.
+
+3. UNADDRESSED CHALLENGES AND LIMITATIONS
+This is a single-instance classroom simulation, not a production service.
+Passwords are plain text and console password input is visible.
+Election results are hidden through application menus until closing, but
+someone with direct file access can read tallies. File comparisons and visible
+console input can reveal information; cryptographic anonymity is not provided.
+Upcoming activities use calendar dates and include all activities today,
+including ones whose time has passed. Times cannot cross midnight.
+Attendance is entered manually. Activity reports summarize registrations and
+attendance; meeting reports include discussions, decisions and action items.
+Array sizes are fixed. IDs and several relationship fields cannot be edited.
+Voting eligibility uses membership at voting time, not a frozen electoral roll.
+Tie results are reported; runoff elections and automatic officer appointment
+are not implemented. Draft positions/candidates can be added but not edited
+or deleted through the current menu. General club/student deletion is absent.
+Temporary-file saving does not provide database transactions or concurrent
+process protection. Keep a backup before demonstration changes.
+
+4. UNFINISHED FEATURES AND DELIVERABLES
+The required functional areas are represented in the console implementation;
+this review and passing tests are not a guarantee of zero defects or a grade.
+The optional Swing/JavaFX interface is not implemented.
+The team must still rehearse the live demonstration, record and submit the
+required screen video, and personalize and finalize this report.
+
+5. VALIDATION
+On December 1, 2026, javac -Xlint:all completed without warnings or errors.
+276 automated checks passed: console 68, meetings 62, shared scheduling 47,
+mentor feedback 33, elections 66. Tests used temporary data copies.
+Existing project TXT files were checked and remained unchanged during review.
+Checks include permissions, persistence, duplicate votes, scheduling conflicts,
+invalid files, array bounds and restoration after failed saves.
+
+6. RESOURCES AND ASSISTANCE - COMPLETE BEFORE SUBMISSION
+Provided assignment documents:
+- Allocated Projects.pdf, Project 4, team Ange maxime and Mbemba.
+- Course Project Requirement and Deliberables.pdf.
+AI assistance: ChatGPT/Codex helped implement, explain and test the project
+and prepare this draft. Review any course disclosure requirements.
+Add the exact titles/URLs of all websites, videos, tutorials and other online
+resources actually used by either team member. No additional online sources
+were consulted in this final review; this is not a complete team resource list.
+Add specific course materials actually used; do not invent references.

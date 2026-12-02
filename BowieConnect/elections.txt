@@ -1,0 +1,16 @@
+E|E001|C001|Computer Science officer election|CLOSED
+E|E002|C002|Cybersecurity coordinator election|OPEN
+E|E003|C001|Previous treasurer election|CLOSED
+P|P001|E001|President
+P|P002|E001|Secretary
+P|P003|E002|Coordinator
+P|P004|E003|Treasurer
+C|CA001|P001|S001|1
+C|CA002|P001|S002|0
+C|CA003|P002|S002|0
+C|CA004|P003|S001|0
+C|CA005|P004|S001|1
+C|CA006|P004|S002|1
+V|P004|S001
+V|P004|S002
+V|P001|S002

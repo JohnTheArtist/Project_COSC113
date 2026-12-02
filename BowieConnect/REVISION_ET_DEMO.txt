@@ -1,0 +1,436 @@
+BOWIECONNECT - FICHE DE REVISION ET DEMONSTRATION
+Mise a jour : 1 decembre 2026
+
+CADRE OFFICIEL
+Allocated Projects.pdf, page 3 : Project 4, Ange maxime and Mbemba.
+Course Project Requirement and Deliberables.pdf : console obligatoire,
+arrays of objects, plusieurs fichiers pre-remplis, chargement au demarrage,
+recherche, ajout, modification, sauvegarde, validation et gestion des erreurs.
+GUI Swing/JavaFX : bonus de 3 points, a traiter apres le projet obligatoire.
+Les fichiers sources Java portent maintenant le commentaire des auteurs.
+
+CE QUI VIENT D'ETRE CORRIGE
+- Retrait d'un membre avec confirmation YES et sauvegarde de memberships.txt.
+- Si l'ecriture echoue, restauration de l'objet et de sa position dans le tableau.
+- Un officer affecte doit d'abord etre desaffecte avant son retrait du club.
+- Affichage des activites a venir : aujourd'hui et dates futures.
+- Un fichier requis absent ou invalide bloque le lancement : aucune reconstruction
+  automatique ni ecrasement silencieux des donnees existantes.
+- Les donnees d'exemple existantes ont ete conservees.
+
+NOUVEAU BLOC : CONNEXION ET AUTORISATIONS
+User : username, password, role et personId. User[] contient les comptes.
+Faculty : id et name. Faculty[] contient les enseignants.
+ClubAssignment : references vers un User et un Club. Plusieurs lignes permettent
+au meme mentor de suivre plusieurs clubs.
+AccountFile : lecture et sauvegarde des comptes et affectations.
+AccountManagement : recherche, connexion, ajout de comptes, changement de mot de
+passe, promotion MEMBER/OFFICER, ajout et retrait d'affectations.
+AccessControl : utilisateur connecte et conditions d'autorisation partagees.
+BowieConnect : chargement, connexion, menus selon le role, deconnexion.
+
+AUTHENTICATION ET AUTHORIZATION
+Authentication : verifier le username et le password.
+Authorization : verifier si cet utilisateur peut effectuer cette action.
+Le role ne suffit pas pour un officer : son affectation au club est aussi verifiee.
+Les verifications existent dans les actions, pas uniquement dans le menu affiche.
+Une deconnexion efface l'utilisateur courant avant la connexion suivante.
+Les usernames et IDs sont compares sans tenir compte des majuscules.
+Les passwords sont compares exactement, y compris les majuscules.
+Le username 0 est reserve a la sortie et ne peut pas etre cree.
+Une meme personne ne peut pas avoir deux comptes etudiants concurrents.
+Les roles des etudiants peuvent etre changes par ADMIN entre MEMBER et OFFICER.
+Avant de redevenir MEMBER, un OFFICER doit perdre ses affectations existantes.
+
+DROITS DANS LES MODULES ACTUELS
+ADMIN : gestion des clubs, etudiants, faculty, comptes et affectations,
+        adhesions, activites, inscriptions, presences et rapports.
+OFFICER : gestion des adhesions et activites de ses clubs affectes,
+          inscriptions et presences dans ces clubs; ses propres inscriptions.
+MENTOR : consultation des activites et rapports de ses clubs affectes.
+MEMBER : consultation des activites a venir et de ses propres inscriptions,
+         inscription/annulation pour son propre studentId uniquement.
+Les activites a venir constituent un catalogue consultable par les comptes connectes.
+Les listes de participants et rapports sont reserves aux responsables autorises.
+Les droits concernant les reunions sont maintenant appliques aux clubs affectes.
+Les droits concernant les feedbacks sont egalement appliques aux clubs affectes.
+Les droits concernant les elections sont maintenant appliques au club et au role.
+
+NOTIONS A REVISER
+- private : les attributs appartiennent a l'objet; getters/setters donnent acces.
+- Association : un objet conserve une reference vers un autre objet.
+- Tableau + compteur : capacite fixe et nombre reel d'elements occupes.
+- Boucle for : recherche d'un ID, detection d'un doublon ou affichage filtre.
+- && : les deux conditions doivent etre vraies. || : au moins une condition vraie.
+- null : aucun objet trouve ou fin de saisie, selon la methode.
+- -1 : aucun index trouve, ou echec de chargement selon la methode.
+- boolean : resultat de validation, de permission ou de sauvegarde.
+- oldName/oldPassword/oldRole : conserver la valeur pour la restaurer si save echoue.
+- Suppression : decaler a gauche, diminuer le compteur, vider la derniere case.
+- LocalDate : validation calendrier et comparaison avec la date du Mac.
+- Scanner : lecture du clavier ou des fichiers. Le Scanner clavier est partage.
+- PrintWriter + fichier .tmp : ecrire les nouvelles donnees avant de remplacer le TXT.
+Aucun framework ni base de donnees n'est utilise dans le programme Java.
+
+FORMATS TXT (UTF-8, SANS ENTETE)
+clubs.txt                  clubId|name
+students.txt               studentId|name
+faculty.txt                facultyId|name
+memberships.txt            studentId|clubId
+activities.txt             activityId|clubId|title|YYYY-MM-DD|locationId|capacity|HH:mm start|HH:mm end
+activity_registrations.txt studentId|activityId|REGISTERED ou PRESENT ou ABSENT
+users.txt                  username|password|ADMIN,MENTOR,OFFICER ou MEMBER|personId
+club_assignments.txt       username|clubId
+mentor_feedback.txt        feedbackId|clubId|facultyId|creationDate|comment
+Le champ personId vaut - pour ADMIN, un facultyId pour MENTOR,
+et un studentId pour OFFICER ou MEMBER.
+Les affectations sont autorisees uniquement pour MENTOR ou OFFICER.
+Un OFFICER doit deja etre membre du club auquel on l'affecte.
+Les champs ne peuvent pas contenir le separateur |.
+Tous les fichiers sont charges avant la connexion; les fichiers invalides
+bloquent le lancement. Un fichier de liens valide peut etre vide.
+
+COMPTES FICTIFS POUR LA DEMONSTRATION
+username    password        role       personne / affectations
+admin       Admin113!       ADMIN      -
+mentor      Mentor113!      MENTOR     F001, clubs C001 et C002
+officer     Officer113!     OFFICER    S001, club C001
+member      Member113!      MEMBER     S002
+Ces mots de passe de demonstration sont stockes en clair dans users.txt et
+saisis visiblement dans la console IntelliJ. Cette simulation pedagogique
+n'est pas un systeme d'authentification pour de vrais utilisateurs.
+
+LANCEMENT ET DEMO
+Dans IntelliJ, ouvrir le dossier BowieConnect et lancer la configuration
+BowieConnect (Main). Le working directory est le dossier BowieConnect.
+0 dans un sous-menu revient au menu principal; 0 au menu principal quitte.
+L au menu principal deconnecte et revient a la demande de username.
+1. Se connecter avec admin / Admin113!, puis 7 et 1 : afficher les comptes.
+2. Option 6 : afficher les affectations, dont les deux clubs du mentor.
+3. Revenir avec 0, se deconnecter avec L, se connecter avec mentor / Mentor113!.
+4. Option 8 : ses deux clubs. Option 5 puis 3 puis A001 : rapport autorise.
+5. Demander le rapport A003 : acces refuse car C003 n'est pas affecte au mentor.
+6. Se reconnecter avec member / Member113!. Option 9 : activites a venir.
+7. Option 5 puis 1 puis A003 : inscrire automatiquement S002, sans demander
+   l'identite d'un autre etudiant. L'inscription est sauvegardee.
+8. Quitter et relancer; meme compte, option 5 puis 4 : retrouver l'inscription.
+9. Option 5 dans ce sous-menu, A003, YES : annuler cette inscription de demo.
+Les activites d'exemple sont datees de decembre 2026. Apres ces dates, elles
+restent consultables par les responsables mais ne sont plus a venir.
+Les etapes 7 et 9 modifient les vrais fichiers du projet.
+
+VERIFICATIONS EFFECTUEES
+Compilation javac -Xlint:all sans erreur ni avertissement.
+276 scenarios console automatises passes sur des copies temporaires
+(68 pour les modules precedents, 62 pour les salles/reunions, 47 pour
+les reservations communes, 33 pour les feedbacks et 66 pour les elections) :
+connexion, deconnexion, permissions, comptes, roles, affectations, CRUD existant,
+rechargement, doublons, dates, capacites, erreurs de fichiers et rollback;
+reservations de reunions, chevauchements, rapports, presences et historique.
+Les tests utilisent des scripts Python externes dans tests/;
+ils ne font pas partie du fonctionnement de l'application Java.
+Pour les relancer sur ce Mac depuis BowieConnect :
+python3 tests/check_console.py
+python3 tests/check_meetings.py
+python3 tests/check_shared_schedule.py
+python3 tests/check_feedback.py
+python3 tests/check_elections.py
+Ces tests ne prouvent pas l'absence absolue d'erreurs et ne couvrent pas encore
+toutes les combinaisons possibles de saisies et de donnees.
+
+OBLIGATOIRE RESTANT
+- Repetition et demonstration en direct, enregistrement de la video.
+- Personnalisation et finalisation du rapport : RAPPORT_PROJET_BROUILLON.txt.
+- Parcours de presentation disponible dans DEMONSTRATION.txt.
+Revue du 1 decembre 2026 : compilation propre, 276 checks passes; TXT preserves.
+
+LIMITES ET CHOIX ACTUELS
+Les activites acceptent les etudiants enregistres sans imposer l'adhesion au club
+organisateur; la consigne n'enonce pas cette restriction pour les activites.
+Les activites et reunions utilisent des objets CampusLocation et des horaires.
+Les reservations sont controlees entre les deux types d'evenements.
+La modification d'activite porte sur titre/date/lieu/horaires/capacite.
+Son ID et son club restent fixes pour conserver les liens existants.
+Les presences sont saisies manuellement, sans blocage selon la date.
+Les rapports d'activite sont recalcules en console a partir des TXT.
+Utiliser une seule instance du programme a la fois.
+Capacites : 100 clubs, 100 etudiants, 100 faculty, 100 activites, 200 comptes,
+1000 adhesions, 1000 affectations, 1000 inscriptions aux activites.
+La suppression generale des clubs/etudiants n'est pas une exigence explicite;
+le retrait de membres demande par le sujet est implemente.
+Le projet obligatoire n'est pas termine. Aucun bonus graphique n'a ete ajoute.
+
+
+NOUVEAU BLOC : SALLES ET REUNIONS
+CampusLocation : identifiant, nom de salle et capacite physique.
+Meeting : identifiant, club, salle, date, debut, fin, capacite, agenda,
+resume des discussions, decisions et actions a effectuer.
+MeetingAttendance : references vers Meeting et Student, avec PRESENT ou ABSENT.
+Chaque type est gere avec un tableau d'objets et un compteur.
+Capacites ajoutees : 100 salles, 100 reunions et 1000 fiches de presence.
+Les fichiers *File lisent et sauvegardent; les fichiers *Management contiennent
+les menus, les recherches, les validations et les mises a jour.
+
+NOUVEAUX FICHIERS TXT
+locations.txt : locationId|name|capacity
+meetings.txt : meetingId|clubId|locationId|date|startTime|endTime|capacity|agenda|summary|decisions|actionItems
+meeting_attendance.txt : meetingId|studentId|PRESENT ou ABSENT
+Les trois champs du rapport sont vides tant que le rapport n'est pas redige.
+Une fois redige, chaque champ doit etre rempli; None indique aucune decision
+ou action si c'est le cas. Tous les textes sont sur une seule ligne, sans |.
+
+CONTROLE DES RESERVATIONS
+1. La salle et le club doivent exister.
+2. La date est valide et les heures respectent HH:mm.
+3. L'heure de fin doit suivre le debut le meme jour; pas de reservation nocturne.
+4. Dans la meme salle a la meme date :
+   nouveauDebut < ancienneFin ET nouvelleFin > ancienDebut => chevauchement.
+5. Deux creneaux peuvent se toucher sans se chevaucher : 14:00-15:00 puis 15:00-16:00.
+6. On controle toutes les reunions, meme celles des autres clubs.
+7. Lors d'une modification, on ignore la reunion modifiee elle-meme.
+8. La capacite de reunion ne doit pas depasser celle de la salle.
+9. Reduire une capacite ne doit pas invalider les reservations ou les presences.
+Ces controles portent sur les reunions ET les activites : une reservation
+dans l'un des deux modules bloque le meme creneau dans l'autre.
+
+PRESENCES ET RAPPORTS
+Un officer peut creer un releve de presence pour un membre de son club affecte.
+Une seconde saisie pour la meme personne et reunion modifie la fiche existante.
+Le nombre de PRESENT ne peut pas depasser la capacite de la reunion.
+Une absence de fiche n'est pas interpretee comme ABSENT.
+Un ancien membre garde son historique de presence apres son retrait du club.
+Les presences historiques peuvent etre corrigees par le responsable du club.
+La saisie est manuelle et n'est pas bloquee par la date.
+Les mentors consultent les reunions et rapports de leurs clubs affectes.
+L'administrateur gere les salles et peut gerer toutes les reunions.
+Les clubs et salles ne sont pas supprimes par ce module.
+
+DEMONSTRATION DU NOUVEAU BLOC
+Arreter l'ancienne execution puis relancer Main pour charger le nouveau code.
+Se connecter avec admin / Admin113!.
+10 puis 1 : afficher les trois salles.
+0 puis 11 puis 1 : afficher les reunions.
+2 puis M001 : lire l'agenda, le resume, les decisions, les actions et les presences.
+Dans le menu 11, option 4 : creer une reunion.
+Exemple de refus : nouvel ID M004, club C001, salle R001, date 2026-11-30,
+debut 14:30, fin 15:30. Le creneau est deja reserve, donc aucune sauvegarde.
+Exemple accepte : meme date et salle, debut 16:00, fin 17:00, capacite 10,
+agenda Prepare the next workshop. Cette action ajoute une vraie reunion.
+Option 5 : modifier le creneau et l'agenda. Option 6 : saisir les presences.
+Option 7 : rediger le compte rendu. Option 2 : le consulter.
+Quitter et relancer pour constater la conservation des informations.
+
+PHRASE POUR EXPLIQUER CE BLOC
+"Une reunion contient une reference a son club et a sa salle. Avant de la
+sauvegarder, je parcours le tableau des reunions pour verifier que la salle
+n'est pas deja reservee. Je controle aussi les capacites. Les fichiers TXT
+conservent les agendas, les comptes rendus et les presences entre executions."
+
+
+NOUVEAU BLOC : RESERVATIONS COMMUNES
+Activity.location est maintenant une reference CampusLocation, au lieu d'un String.
+L'activite possede aussi startTime et endTime, au format HH:mm.
+Les deux gestionnaires recherchent les chevauchements dans leurs tableaux :
+Activity[] ET Meeting[]. Aucun framework, aucune base de donnees ni interface
+supplementaire n'est ajoute.
+Au demarrage, les fichiers sont aussi controles entre eux : un conflit ajoute
+manuellement dans un TXT bloque le lancement sans modifier les donnees.
+Un ancien activities.txt a six champs n'est pas converti automatiquement :
+le message demande huit champs. Une copie des donnees avant conversion est
+conservee dans backups/before_activity_schedule_k3d1wkls/.
+
+CONVERSION DES EXEMPLES EXISTANTS
+Les IDs, clubs, titres, dates, capacites et inscriptions ont ete conserves.
+Horaires fictifs de demonstration ajoutes :
+A001 : 2026-12-05, R001, 14:00-16:00, capacite 20.
+A002 : 2026-12-08, R002, 15:00-17:00, capacite 15.
+A003 : 2026-12-10, R004, 16:00-18:00, capacite 22.
+R004 est le lieu fictif Campus Field, capacite 30.
+La salle ajoutee par l'utilisateur, M001 / Library Room 202 / capacite 20,
+a ete conservee avec son identifiant. Les IDs de salles et de reunions
+appartiennent a des ensembles distincts.
+
+CREER OU MODIFIER UNE ACTIVITE
+Relancer Main et se connecter avec admin / Admin113! ou un officer affecte.
+Menu principal 4, puis 7 pour voir les IDs des lieux disponibles.
+Option 3 pour ajouter : ID, club ID, titre, date, location ID, debut, fin, capacite.
+Option 4 pour modifier : ID existant, titre, date, location ID, debut, fin, capacite.
+Il faut saisir R001, par exemple, et non Library Room 101 dans le champ location ID.
+Capacite de l'activite <= capacite du lieu.
+Lors d'une modification, capacite de l'activite >= nombre d'inscrits existants.
+Le renommage d'un lieu apparait automatiquement dans les activites et reunions.
+La reduction de capacite d'un lieu ne peut pas invalider une reservation existante.
+Les heures de debut et de fin sont le meme jour; aucun passage a minuit.
+La liste Upcoming activities reste basee sur les dates et inclut toute la journee
+courante, meme si une activite d'aujourd'hui s'est deja terminee.
+
+DEMONSTRATION SANS MODIFIER LES DONNEES
+Menu 4 puis 2 puis A001 : voir la salle et les heures de l'activite.
+Revenir au menu principal, 11 puis 4 : essayer une nouvelle reunion MX,
+club C001, lieu R001, date 2026-12-05, debut 15:00, fin 16:00.
+Le programme refuse : A001 occupe deja cette salle de 14:00 a 16:00.
+Le creneau 16:00-17:00 serait accepte, sous reserve d'aucune autre reservation.
+
+A RETENIR POUR LA PRESENTATION
+"Les activites et les reunions partagent les memes objets de lieux. Je compare
+les dates et les intervalles horaires dans les deux tableaux avant de sauvegarder.
+Je garde le meme objet Activity lors d'une modification pour que les inscriptions
+existantes restent liees a l'activite. Si l'ecriture echoue, je restaure les anciennes
+valeurs et le creneau precedent reste reserve."
+
+
+NOUVEAU BLOC : FEEDBACKS DES MENTORS
+Menu principal 12 : Mentor feedback and recommendations.
+MentorFeedback contient un ID, une reference Club, une reference Faculty,
+la date de creation et le commentaire. Le tableau a une capacite de 1000.
+MentorFeedbackFile lit et sauvegarde les enregistrements.
+MentorFeedbackManagement gere les menus, les droits et les validations.
+Les recommandations sont rattachees au club. Un mentor peut y mentionner
+une activite ou une reunion, sans que le texte cree un lien technique vers elle.
+
+PERMISSIONS
+MENTOR : lire les commentaires de ses clubs affectes, ajouter une recommandation,
+modifier ses propres recommandations tant qu'il reste affecte au club.
+OFFICER : consulter les commentaires des clubs qui lui sont affectes.
+ADMIN : consulter tous les commentaires; il ne redige pas au nom d'un mentor.
+MEMBER : pas d'acces a ce module.
+L'auteur est retrouve via le personId du compte connecte. Aucun champ ne permet
+au mentor de choisir un autre auteur. Les noms affiches proviennent des objets
+Faculty et Club partages : renommer une personne ou un club actualise l'affichage.
+
+PERSISTANCE ET HISTORIQUE
+Une recommandation conserve son ID, son club, son auteur et sa date de creation.
+La modification porte uniquement sur le texte. La date affichee est explicitement
+la date de creation, pas la date de derniere modification.
+Les anciennes versions du texte ne sont pas conservees.
+Si le mentor est desaffecte, ses commentaires restent dans le fichier mais
+il perd l'acces a ce club. Les responsables encore autorises peuvent les lire.
+Une erreur de sauvegarde restaure l'ancien commentaire ou annule l'ajout.
+Les IDs sont uniques sans tenir compte des majuscules. Le texte ne doit etre
+ni vide ni contenir |, car ce caractere separe les champs du fichier.
+
+DEMONSTRATION
+Relancer Main. Se connecter avec mentor / Mentor113!.
+12 puis 1 : voir les deux recommandations fictives deja chargees.
+2 puis C001 : voir uniquement les recommandations de ce club.
+4 puis FB003 puis C001 puis Review arrays before the next workshop.
+Le programme attribue automatiquement F001 comme auteur et la date du Mac.
+5 puis FB003 puis Add a short TXT file exercise. : modifier son commentaire.
+Quitter et relancer; 12 puis 3 puis FB003 : retrouver le texte modifie.
+Les etapes d'ajout et de modification changent les vraies donnees du projet.
+Pour voir le filtrage, se connecter avec officer / Officer113! : menu 12 puis 1
+montre uniquement les commentaires du club C001, auquel cet officer est affecte.
+
+PHRASE POUR LA PRESENTATION
+"Je recupere l'identite du mentor a partir de sa session. Avant d'enregistrer
+un commentaire, je verifie son affectation au club. Pour modifier un commentaire,
+je verifie aussi qu'il en est l'auteur. Les fichiers TXT conservent les
+recommandations et les tableaux d'objets permettent de les retrouver pendant
+l'execution du programme."
+
+PROCHAINE PARTIE
+Les elections sont maintenant implementees. La prochaine partie est la revue
+finale de conformite a la consigne et la preparation de la demonstration.
+Un parcours de demonstration et un brouillon de rapport sont disponibles.
+La video, la presentation et la finalisation du rapport restent a faire.
+
+
+TROIS ETAPES : ELECTIONS, VOTES ET RESULTATS
+Menu principal 13 : Club elections and voting.
+
+ETAPE 1 - PREPARER L'ELECTION
+Election : ID, Club, titre et statut DRAFT/OPEN/CLOSED.
+ElectionPosition : ID, reference Election et nom du poste.
+ElectionCandidate : ID, reference ElectionPosition, Student et total de voix.
+ADMIN et OFFICER affecte peuvent preparer l'election du club.
+Menu 13 : 5 cree l'election; 6 modifie son titre en DRAFT;
+7 ajoute un poste; 8 ajoute un candidat; 9 ouvre le vote.
+Il faut au moins un poste et au moins un candidat par poste avant l'ouverture.
+Les candidats doivent etre membres du club lors de leur nomination et de
+l'ouverture. Le meme etudiant peut se presenter a plusieurs postes.
+Une fois OPEN, les postes, candidats et titre sont fixes. CLOSED est definitif.
+Il n'y a pas de suppression ou d'edition des candidatures dans cette version.
+
+ETAPE 2 - VOTER
+Menu 13, option 3. L'electeur doit avoir un compte MEMBER ou OFFICER et etre
+actuellement membre du club. Le compte fournit automatiquement son studentId.
+Le programme demande l'election, le poste, le candidat et une confirmation YES.
+Il verifie que l'election est OPEN, que le poste appartient a cette election
+et que le candidat appartient au poste. Chaque etudiant vote une seule fois
+par poste. Il peut voter pour un autre poste de la meme election.
+Les comptes ADMIN et MENTOR ne votent pas a la place des etudiants.
+ElectionParticipation contient uniquement une reference au poste et a l'etudiant.
+Cette marque persiste apres fermeture, retrait et readhesion au club : aucun
+second vote n'est autorise pour ce poste.
+Choix de fonctionnement : l'eligibilite est l'adhesion actuelle au moment du
+vote; la liste des electeurs n'est pas figee a l'ouverture. La liste des candidats,
+elle, reste figee apres ouverture, meme si une adhesion est ensuite retiree.
+
+ETAPE 3 - CLOTURER ET PUBLIER
+ADMIN ou OFFICER du club : option 10, election, YES pour cloturer.
+Option 4 : resultats disponibles seulement lorsque le statut est CLOSED.
+Le programme affiche les totaux par candidat et par poste, jamais les choix
+individuels. Zero vote signifie aucun gagnant. Une egalite est affichee
+explicitement, sans choisir arbitrairement un gagnant. On peut organiser une
+nouvelle election pour la departager; aucun second tour n'est cree automatiquement.
+Le resultat ne modifie pas automatiquement les comptes ou affectations d'officers.
+L'administrateur utilise la gestion des comptes et affectations si necessaire.
+
+FICHIER ELECTIONS.TXT
+Un seul fichier contient tout l'etat des elections, pour sauvegarder ensemble
+l'increment du total d'un candidat et la marque de participation de l'electeur.
+Les autres modules gardent leurs propres fichiers : le projet reste multifichier.
+Les lignes doivent suivre cet ordre de groupes :
+E|electionId|clubId|title|DRAFT ou OPEN ou CLOSED
+P|positionId|electionId|positionName
+C|candidateId|positionId|candidateStudentId|voteCount
+V|positionId|voterStudentId
+Les lignes V ne contiennent pas de candidateId. Les lignes C contiennent des
+totaux, pas la liste des electeurs ayant choisi le candidat.
+ElectionFile verifie les references, doublons, statuts et limites, puis verifie
+que le total des voix correspond au nombre de participations pour chaque poste.
+En cas d'echec de sauvegarde d'un vote, on annule les deux changements en memoire.
+Un fichier manquant ou incoherent bloque le lancement sans reecrire les donnees.
+Capacites : 100 elections, 300 postes, 1000 candidatures et 1000 participations.
+Les participations historiques restent chargeables si une adhesion est retiree.
+
+PORTEE DE LA CONFIDENTIALITE
+Les menus cachent les totaux avant cloture et n'affichent jamais un lien entre
+un electeur et son choix. Ce lien n'est pas stocke dans le fichier.
+Cette simulation console n'est pas un systeme de scrutin securise : les totaux
+sont lisibles dans le TXT, la saisie apparait dans la console IntelliJ, et une
+personne ayant acces aux fichiers ou a leur historique pourrait observer des
+changements. Il n'y a ni chiffrement ni garantie d'anonymat contre un tel acces.
+Utiliser une seule instance du programme, comme pour les autres modules.
+
+DONNEES FICTIVES PRECHARGEES
+E001 / C001 / DRAFT : President (P001) et Secretary (P002).
+CA001 = Alex Carter pour President; CA002 = Jordan Brooks pour President.
+CA003 = Jordan Brooks pour Secretary.
+E002 / C002 / OPEN : Coordinator (P003), candidat CA004 = Alex Carter.
+E003 / C001 / CLOSED : Treasurer (P004), deux candidats a egalite, une voix chacun.
+Ces donnees servent uniquement a la demonstration et ne sont pas de vrais votes.
+
+DEMO DES TROIS ETAPES
+1. Relancer Main, se connecter avec officer / Officer113!.
+   Menu 13 puis 2 puis E001 : regarder le bulletin prepare.
+   9 puis E001 : ouvrir le vote. 0 puis L : revenir et se deconnecter.
+2. Se connecter avec member / Member113!.
+   13 puis 3 puis E001 puis P001 puis CA001 puis YES : voter pour President.
+   Reessayer le meme poste : le programme refuse le second vote.
+   Option 4 puis E001 : les resultats restent masques tant que le vote est ouvert.
+   0 puis L pour se deconnecter.
+3. Se connecter avec officer / Officer113!.
+   13 puis 10 puis E001 puis YES : cloturer.
+   4 puis E001 : afficher les resultats. Le poste Secretary n'aura aucun vote
+   si personne n'a vote pour P002 : aucun gagnant n'est invente pour ce poste.
+   Quitter et relancer : la cloture et les voix sont conservees.
+Ces actions modifient les vraies donnees de demonstration. E001 ne peut pas etre
+rouverte apres cloture; utiliser une nouvelle election pour refaire un scrutin.
+Pour une verification sans ecriture, consulter directement E003 avec l'option 4.
+
+PHRASE POUR LA PRESENTATION
+"Je prepare le bulletin avant d'ouvrir le vote. Je verifie l'adhesion du compte
+connecte et sa participation pour le poste. Je conserve les totaux des candidats
+separement des marques de participation, puis je sauvegarde les deux dans un
+meme fichier. Les resultats ne sont affiches qu'apres la cloture."
