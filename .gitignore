@@ -31,3 +31,8 @@ bin/
 # Python test cache
 __pycache__/
 *.pyc
+
+# Local desktop demo data and JavaFX SDK
+.demo-data/
+gui/.sdk/
+*.class

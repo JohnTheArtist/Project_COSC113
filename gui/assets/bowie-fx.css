@@ -1,0 +1,70 @@
+.root {
+  -fx-background-color: #000;
+  -fx-font-family: "System";
+  -fx-font-size: 15px;
+  -fx-focus-color: #ffce00;
+  -fx-faint-focus-color: #ffce0038;
+}
+.label { -fx-text-fill: #f7f1e6; }
+.startup { -fx-background-color: #ffce00; }
+.startup .label { -fx-text-fill: #18171a; -fx-font-size: 13px; }
+.startup .progress-bar > .track { -fx-background-color: #d0a600; -fx-background-insets: 0; -fx-background-radius: 0; }
+.startup .progress-bar > .bar { -fx-background-color: #18171a; -fx-background-insets: 0; -fx-background-radius: 0; -fx-padding: 0; }
+.mono { -fx-font-family: "Space Mono"; -fx-font-size: 12px; }
+.panel { -fx-border-color: #625e63; -fx-min-width: 0; }
+.rail {
+  -fx-padding: 6 12;
+  -fx-border-color: transparent transparent #625e63 transparent;
+}
+.mast-rail { -fx-padding: 0 0 5 0; }
+.terminal, .terminal-entry { -fx-background-color: #000; }
+.terminal .rail .label { -fx-text-fill: #ffce00; }
+.terminal-entry { -fx-padding: 10 12 14 12; }
+.terminal-output {
+  -fx-font-family: "Space Mono";
+  -fx-font-size: 13px;
+  -fx-text-fill: #f7f1e6;
+  -fx-control-inner-background: #000;
+  -fx-background-color: #000;
+  -fx-background-insets: 0;
+}
+.text-area .content { -fx-background-radius: 0; }
+.application { -fx-background-color: #f7f1e6; }
+.application .label { -fx-text-fill: #18171a; }
+.role { -fx-font-family: "Space Mono"; -fx-font-size: 12px; }
+.poster {
+  -fx-padding: 10 14 12 14;
+  -fx-background-color: linear-gradient(to right, #ffce00, #ffe9ba 62%, #e9d6ee);
+  -fx-border-color: transparent transparent #6c542e transparent;
+}
+.app-content, .app-status { -fx-padding: 12 14; }
+.app-status { -fx-font-weight: bold; }
+.application .error { -fx-text-fill: #8f1a2b; }
+.club-row {
+  -fx-border-color: transparent transparent #b0a597 transparent;
+  -fx-padding: 6 0;
+}
+.trace, .trace .scroll-pane, .trace .scroll-pane > .viewport { -fx-background-color: #101014; }
+.application .scroll-pane, .application .scroll-pane > .viewport { -fx-background-color: #f7f1e6; }
+.scroll-pane { -fx-padding: 0; -fx-background-insets: 0; }
+.files { -fx-padding: 7 8; }
+.files .button { -fx-font-family: "Space Mono"; -fx-font-size: 10px; -fx-padding: 5 6; }
+.code-line { -fx-padding: 2 8; -fx-font-size: 12px; -fx-background-color: #080808; }
+.highlighted {
+  -fx-background-color: #443314;
+  -fx-border-color: transparent transparent transparent #ffce00;
+  -fx-text-fill: #fff1c5;
+}
+.trace-split, .guide { -fx-background-color: #101014; -fx-padding: 0; }
+.trace-split > .split-pane-divider { -fx-background-color: #625e63; -fx-padding: 2 0; }
+.notes { -fx-padding: 12 14 17 14; }
+.notes .label { -fx-wrap-text: true; }
+.note-heading { -fx-text-fill: #ffe198; -fx-font-weight: bold; }
+.note-body { -fx-text-fill: #f7f1e6; -fx-line-spacing: 3px; }
+.button { -fx-cursor: hand; -fx-padding: 7 10; -fx-background-radius: 0; -fx-border-color: #625e63; -fx-text-fill: #18171a; }
+.primary { -fx-background-color: #ffce00; }
+.secondary { -fx-background-color: #f7f1e6; }
+.primary:hover, .secondary:hover { -fx-background-color: #ffe99b; }
+.button:focused, .text-field:focused { -fx-border-color: #846000; -fx-border-width: 2; -fx-border-insets: -1; }
+.text-field { -fx-background-radius: 0; -fx-background-color: #fffdf8; -fx-border-color: #625e63; -fx-padding: 7 8; }
+.terminal .text-field { -fx-background-color: #18181b; -fx-text-fill: #f7f1e6; }

@@ -1,84 +1,50 @@
-# BowieConnect — console implementation for review
+# BowieConnect
 
-COSC 113 University Student Club and Activity Management System.
-This branch contains Maxime’s implementation for team review. The application is integrated into the repository’s original src layout.
-Nothing has been merged into master.
+COSC 113 university student club and activity management system. This branch contains the Java console project and the JavaFX and Swing desktop demos for team review.
 
-## Run in IntelliJ IDEA
+## Run the project
 
-Open the repository root **Project_COSC113**, not its documentation subfolder.
-The application sources are now in the root `src/`, and all 13 data TXT files
-are in the repository root. The original root Main was an empty starter;
-it is now the application entry point. There is only one source Main.java.
+Open the **repository root** in IntelliJ IDEA. Select JDK 25 under **File → Project Structure → Project**, then run the shared **BowieConnect** configuration. The entry point is [Main.java](src/Main.java). Keep the working directory at the repository root so the console can find its TXT files.
 
-1. Open the root folder as a project and allow IntelliJ to load it.
-2. In Project Structure, select an installed JDK (18 or newer for default UTF-8; tested with 25).
-   The inherited project setting names openjdk-26; select your local JDK if
-   IntelliJ reports that this SDK is unavailable.
-3. Select the shared **BowieConnect** run configuration and click Run.
-   It uses `Main` in module `Project_COSC113` and the repository root as its
-   working directory. Alternatively, run `src/Main.java` with that same directory.
+| Version | Run from the repository root | What it covers |
+| --- | --- | --- |
+| Console | `javac -encoding UTF-8 -d out src/*.java` then `java -cp out Main` | Full coursework project |
+| Swing | `./gui/run-demo.sh swing` | Sign-in, club listing, renaming, live TXT and code views |
+| JavaFX | `./gui/run-demo.sh javafx` | Same demo in JavaFX |
 
-From a terminal in the repository root:
+Swing uses the JDK. To run JavaFX, install a [JavaFX 25 SDK](https://gluonhq.com/products/javafx/) for your operating system and architecture, then point the launcher to its `lib` directory.
 
-```sh
-javac -d out src/*.java
-java -cp out Main
+```bash
+export JAVAFX_LIB="/absolute/path/to/javafx-sdk-25/lib"
+./gui/run-demo.sh javafx
 ```
 
-Reports and study notes remain in `BowieConnect/`. Any older document referring
-to `BowieConnect/src` describes the previous layout; use root `src` now.
-The Java business logic and demonstration records are unchanged by this move.
+Run the desktop commands in Bash on a machine with a graphical desktop. If you have more than one JDK, set `JAVA_HOME` to your JDK 25 directory. See the [desktop walkthrough](gui/README.txt) for the exact demo clicks and test commands.
 
-## Fictional demonstration accounts
+For either desktop app, click **Fill sample admin**, **Sign in**, and **List clubs**. Rename a club and open the **clubs.txt** tab to see the saved row. The desktop launchers use their own copies under `.demo-data/`, so those edits are separate from the console data.
 
-| Username | Password | Role |
-| --- | --- | --- |
-| admin | Admin113! | Administrator |
-| mentor | Mentor113! | Faculty mentor |
-| officer | Officer113! | Club officer |
-| member | Member113! | Club member |
+## Find the code
 
-These credentials and all included records are classroom demonstration data.
-This is a single-instance console simulation, not production authentication.
+| What you want to see | Start here |
+| --- | --- |
+| Program startup and console menus | [Main.java](src/Main.java), [BowieConnect.java](src/BowieConnect.java) |
+| Login, user roles, and club permissions | [User.java](src/User.java), [AccountManagement.java](src/AccountManagement.java), [AccessControl.java](src/AccessControl.java) |
+| Club records and TXT storage | [Club.java](src/Club.java), [ClubManagement.java](src/ClubManagement.java), [ClubFile.java](src/ClubFile.java), [clubs.txt](clubs.txt) |
+| Students, faculty, and memberships | [StudentManagement.java](src/StudentManagement.java), [FacultyManagement.java](src/FacultyManagement.java), [MembershipManagement.java](src/MembershipManagement.java) |
+| Activities, rooms, and attendance | [ActivityManagement.java](src/ActivityManagement.java), [CampusLocationManagement.java](src/CampusLocationManagement.java), [ActivityRegistrationManagement.java](src/ActivityRegistrationManagement.java) |
+| Meetings, mentor feedback, and elections | [MeetingManagement.java](src/MeetingManagement.java), [MentorFeedbackManagement.java](src/MentorFeedbackManagement.java), [ElectionManagement.java](src/ElectionManagement.java) |
+| JavaFX and Swing windows | [BowieFx.java](gui/javafx/BowieFx.java), [BowieSwing.java](gui/swing/BowieSwing.java) |
+| Shared desktop session and code explanations | [DemoSession.java](gui/shared/DemoSession.java), [DemoTrace.java](gui/shared/DemoTrace.java) |
 
-## Included work
+Each console module uses model classes for records, management classes for rules, and file classes for TXT storage. The desktop windows call the same account and club classes. The demo highlights relevant source lines as you work.
 
-- 42 commented Java classes: accounts, permissions, clubs, membership,
-  activities, locations, meetings, attendance, reports, mentor feedback, elections.
-- TXT persistence with input validation and fixed-size object arrays.
-- English project report in Word and text; resource list still to be completed.
-- French revision notes and demonstration guide.
-- Python verification scripts (external to the Java application).
+## Data and tests
 
-## Current data and testing
+The TXT files at the repository root contain fictional classroom records. Example accounts are `admin` / `Admin113!`, `mentor` / `Mentor113!`, `officer` / `Officer113!`, and `member` / `Member113!`. The sample election E001 is closed following the rehearsal.
 
-The data reflects the completed manual rehearsal: CD01 was added, MX01 has
-attendance and a report, FB003 was added, and E001 is now CLOSED. Use a new
-election to rehearse voting; the application does not reopen closed elections.
-Dates in the sample activities are in December 2026.
+- [Console regression tests](tests/) use temporary copies of the data. The Python scripts currently use the development Mac’s Temurin path.
+- [Desktop checks](gui/tests/) run with `./gui/run-demo.sh swing --check` or `./gui/run-demo.sh javafx --check` in a desktop session.
+- [Simplification notes](SIMPLIFICATION_NOTES.txt) explain the course-style changes to file I/O and date validation.
+- [Reports and revision notes](BowieConnect/) include earlier drafts. Use this README for the current layout and desktop launch instructions.
 
-The 276 automated regression checks pass on the simplified implementation.
-Tests normalize temporary fixture copies (including restoring E001 to DRAFT),
-so they do not reset the live demonstration data. Write failures are tested
-with read-only TXT files. Test scripts currently target the development Mac's
-Temurin 25 path; adapt JDK on other machines.
-
-## Simplified course-style implementation
-
-See [SIMPLIFICATION_NOTES.txt](SIMPLIFICATION_NOTES.txt) for the exact changes,
-course-example connections, remaining library call and direct-write tradeoff.
-Older detailed PDFs and the Word report describe the previous implementation;
-their line numbers and temporary-file/date-validation explanations are stale.
-
-
-## Review and remaining deliverables
-
-Compare with teammates’ implementations before choosing what to integrate.
-Review actual contributions for presentation credit. The UML, slides, video,
-and final submission packaging remain to be prepared. Swing/JavaFX is not
-implemented. See the report for limitations, including plaintext passwords and
-local-file access to election tallies.
-
-ChatGPT/Codex assisted with implementation, explanations, testing, and reporting;
-Maxime reviewed the work and performed the guided manual demonstration.
+ChatGPT and Codex assisted with implementation, explanations, tests, and reporting. Maxime reviewed the work and performed the guided manual demonstration.

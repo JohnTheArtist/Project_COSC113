@@ -1,0 +1,100 @@
+BowieConnect | Desktop demonstration test results
+December 2, 2026 · macOS Apple Silicon · Temurin 25 · JavaFX 25.0.5.1
+
+Live Computer Use checks
+------------------------
+JavaFX
+  PASS  Empty sign-in shows "Invalid username or password."
+  PASS  Terminal sign-in masks password input and shows the current role.
+  PASS  Member, mentor and officer can sign in and sign out. Their club
+        listing or rename attempts are denied.
+  PASS  Administrator can load all four clubs after a rejected sign-in.
+  PASS  Unknown club ID shows "Club not found." The ID prompt can be exited.
+  PASS  Rename rejects a pipe and an empty name. It accepts a valid name
+        with surrounding spaces and stores the trimmed value.
+  PASS  The application, source view and actual clubs.txt agree.
+  PASS  The file-writing excerpt and explanation are shown.
+  PASS  Reflection control changes from Pause to Resume.
+  PASS  A fresh JavaFX process reloads the saved name for C001.
+        Actual test record: C001|JavaFX Live QA Club
+
+Swing
+  PASS  Empty sign-in is rejected. The sample administrator can sign in.
+  PASS  List clubs displays all four records and the array traversal code.
+  PASS  The terminal rejects an unknown club ID and a name containing '|'.
+  PASS  The terminal saves a valid name and the TXT tab displays it.
+  PASS  Editing the name in the dialog and cancelling keeps the saved name.
+  PASS  Pause and Resume work.
+  PASS  A fresh Swing process reloads the saved name for C002.
+        Actual test record: C002|Swing Live QA Club
+
+Repeatable automated checks
+---------------------------
+  23  Shared desktop checks. Covers all roles, masked terminal input, name
+      validation, source lookup, TXT persistence and single-writer locking.
+      A forced file-write failure returned an error and restored the name
+      in memory. The previously saved record remained intact.
+   8  Swing window checks, including the graphical Rename dialog and reload.
+   8  JavaFX window checks, including the graphical Rename dialog and reload.
+
+  ./gui/run-demo.sh swing --check
+  ./gui/run-demo.sh javafx --check
+
+Existing console regression checks
+----------------------------------
+  68  Console and common rules
+  66  Elections
+  33  Mentor feedback
+  62  Meetings
+  47  Shared activity and meeting scheduling
+ 276  Console scenarios passed in total
+
+DateChecks.java also passed 186,734 generated date, time and overlap assertions.
+
+All saves used disposable files. SHA-256 checks confirmed the six original
+source data files used by the desktop apps stayed identical. The JavaFX
+rename dialog was also widened and its validation label made to wrap;
+the JavaFX automated window checks passed again after that change.
+
+Desktop coverage: sign-in, role restrictions, club listing, club renaming,
+source inspection and TXT persistence. The other assignment workflows
+were exercised through the console regression suite.
+
+Deep audit follow-up | JavaFX first, Swing second
+------------------------------------------------
+PHASE 1 — JAVAFX: 43 window checks passed.
+PHASE 2 — SWING: 43 window checks passed, started after the JavaFX phase.
+Each launcher also passed the same 23 shared logic checks and 34 data
+checks. These shared checks ran once per launcher.
+
+Both window suites cover administrator and restricted-role sessions,
+masked terminal passwords, invalid accounts, case-sensitive passwords,
+unrecognized commands, unknown club IDs, cancelled edits, invalid club
+names, accented and non-Latin club names, exact TXT record replacement,
+a forced unavailable-file error, source switching, pause/resume and reload.
+The data suite checks all six missing files separately, malformed records,
+broken links, empty data, the 100/101 club boundary, missing source files,
+and locking and unlocking across separate Java processes.
+
+CONFIRMED STORAGE DEFECT — SHARED BY JAVAFX, SWING AND THE CONSOLE
+In a disposable copy, a separate JVM was given a 64-byte output file
+limit so the write would fail after starting. Before the rename, clubs.txt
+was 99 bytes. The application reported a failure and restored the old
+name in memory, but the TXT on disk was truncated to 64 bytes. A write
+error before the file can be opened is a different case: that scenario
+passed and the previous file stayed intact. The direct rewrite remains
+the storage method under test. Replacing a completed temporary file would
+address the confirmed mid-write failure without changing the TXT format.
+
+The original six data files and the normal JavaFX rehearsal clubs.txt
+passed a SHA-256 comparison. All write-error checks used disposable files.
+
+Repository integration and startup transition
+---------------------------------------------
+  61  JavaFX window checks passed.
+  62  Swing window checks passed.
+  52  Desktop data checks passed in each launcher.
+ 276  Console regression checks passed.
+
+The native window checks verify that the yellow startup panel stays in
+the center, fades into Sign In and enables the terminal when ready.

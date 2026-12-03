@@ -28,6 +28,21 @@ public class ClubManagement {
         return dataLoaded;
     }
 
+    // Returns a snapshot of the used array entries for the administrator interface.
+    public Club[] getAdminClubs() {
+        if (!canEditClubs()) { return new Club[0]; }
+        Club[] snapshot = new Club[clubCount];
+        for (int i = 0; i < clubCount; i++) {
+            snapshot[i] = new Club(clubs[i].getId(), clubs[i].getName());
+        }
+        return snapshot;
+    }
+
+    // Applies the same role check to graphical and console club actions.
+    public boolean canEditClubs() {
+        return dataLoaded && access != null && access.isAdmin();
+    }
+
     // Repeats this menu and calls the method selected by the user.
     public void runMenu(Scanner input) {
         if (access == null || !access.require(dataLoaded && access.isAdmin())) { return; }
@@ -175,20 +190,24 @@ public class ClubManagement {
         if (!input.hasNextLine()) {
             return;
         }
-        String name = input.nextLine().trim();
-        if (!isValidField(name)) {
-            System.out.println("Name cannot be empty or contain |.");
-            return;
-        }
+        System.out.println(renameClub(found.getId(), input.nextLine()));
+    }
 
+    // Changes the stored club and restores its previous name if the file write fails.
+    public String renameClub(String id, String name) {
+        if (!canEditClubs()) { return "Access denied."; }
+        Club found = searchClub(id);
+        if (found == null) { return "Club not found."; }
+        name = name.trim();
+        if (!isValidField(name)) { return "Name cannot be empty or contain |."; }
+        if (name.contains("\n") || name.contains("\r")) { return "Use one line for the club name."; }
         String oldName = found.getName();
         found.setName(name);
         if (clubFile.saveClubs(clubs, clubCount)) {
-            System.out.println("Club updated and saved.");
-        } else {
-            found.setName(oldName);
-            System.out.println("The club name was not changed.");
+            return "Club updated and saved.";
         }
+        found.setName(oldName);
+        return "The club name was not changed.";
     }
 
     // Rejects empty text and the separator used in TXT records.
