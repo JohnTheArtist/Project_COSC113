@@ -5,6 +5,7 @@ public class User {
     String last_name;
     String username;
     String password;
+    String role;
 
 
 
@@ -12,6 +13,18 @@ public class User {
         this.username = username;
         this.first_name = first_name;
         this.last_name = last_name;
+        this.password = password;
+
+
+
+
+
+
+    }
+
+
+    public User(String username, String password, String role){
+        this.role = role;
         this.username = username;
         this.password = password;
 

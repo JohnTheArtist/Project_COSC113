@@ -9,10 +9,11 @@ public class Main {
     public static void main(String[] args){
 
         Preload.ReadUser();
+        MyTextField usernamelogin = new MyTextField();
 
         Preload.WriteUser();
 
-        Preload.ReadAdmin();
+
 
 
     }

@@ -1,2 +1,4 @@
-ames123,Wud111,Cameron,James
-Tmes123,Tut111,Pameron,Bames
+ames123,Wud111,ADMIN
+Tmes123,Tut111,FACULTY
+TootyFruity,JOOOMMM1212,OFFICER
+Goose,chicken12,MEMBER
