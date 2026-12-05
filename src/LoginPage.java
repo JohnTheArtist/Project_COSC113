@@ -23,7 +23,7 @@ public class LoginPage extends JFrame implements ActionListener {
         button.setBounds(450,175,100,25);
 
         loginlabel = new JLabel();
-        loginlabel.setBounds(400, 10, 500, 40);
+        loginlabel.setBounds(400, 10, 500, 55);
         loginlabel.setText("Please enter username and password.");
         loginlabel.setForeground(new Color(0, 0, 0));
         loginlabel.setFont(new Font("serif", Font.PLAIN, 15));
@@ -71,6 +71,8 @@ public class LoginPage extends JFrame implements ActionListener {
                 button.setEnabled(false);
                 textField.setEditable(false);
                 PassField.setEditable(false);
+                this.dispose();
+                Dashboard myWindow = new Dashboard(username);
 
             }
 

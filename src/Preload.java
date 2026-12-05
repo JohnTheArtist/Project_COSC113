@@ -4,6 +4,7 @@ import java.util.ArrayList;
 public class Preload {
 
     static ArrayList<User> UserList = new ArrayList<>();
+    static ArrayList<Clubs> ClubList = new ArrayList();
 //    static ArrayList<Admin> AdminList = new ArrayList<>();
 //    static ArrayList<Faculty> FacultyList = new ArrayList<>();
     static public void Load() {
