@@ -1,4 +1,4 @@
-Chicken,1,ADMIN
-JohnR2D,1,FACULTY
+Leo,1,FACULTY
+JohnR2D,1,ADMIN
 TootyFruity,JamesEatFood,OFFICER
 Goose,chicken12,MEMBER

@@ -1,51 +1,41 @@
+import javax.swing.*;
+import java.awt.event.ActionEvent;
 
-import java.awt.Font;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
+public class Dashboard extends Window{
+    JButton viewclubs = new JButton("view clubs");
+    String username, role;
 
-public class Dashboard {
-    static String text;
-    JFrame frame = new JFrame();
+    Dashboard(String username, String role){
 
-    Dashboard(String username) {
-        String role = AccessManager.IdentifyRole(username);
-        Dashboard.IdentifyAccess(role);
+        this.username = username;
+        this.role = role;
 
-        JLabel label = new JLabel(text);
-        label.setBounds(0, 0, 400, 50);
-        label.setFont(new Font(null, Font.PLAIN, 15));
+        JLabel usergreetings = new JLabel(" Hello " + username + "!");
 
-        frame.add(label);
+        viewclubs.addActionListener(this);
+        goback.setVisible(false);
 
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(420, 420);
-        frame.setLayout(null);
-        frame.setVisible(true);
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+
+        panel.setVisible(true);
+        panel.add(usergreetings);
+        panel.add(viewclubs);
+
+        ShowWindow();
+
     }
 
-    public static String IdentifyAccess(String role) {
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == viewclubs) {
 
-        switch (role) {
-            case "ADMIN" -> {
-                text = "You are admin!";
-                return text;
+            ClubListings clubListings = new ClubListings(username, role);
+            frame.dispose();
 
-            }
 
-            case "FACULTY" -> {
-                text = "You are Faculty!";
-                return text;
-            }
-
-            case "OFFICER" -> {
-                text = "You are Officer!";
-                return text;
-            }
-
-            default -> {
-                text = "You are user!";
-                return text;
-            }
         }
     }
+
 }
+
+

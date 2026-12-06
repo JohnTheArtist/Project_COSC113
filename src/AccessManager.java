@@ -35,5 +35,29 @@ public class AccessManager {
 //        return role;
     }
 
-
+//    public static String IdentifyAccess(String role) {
+//
+//        switch (role) {
+//            case "ADMIN" -> {
+//                text = "You are admin!";
+//                return text;
+//
+//            }
+//
+//            case "FACULTY" -> {
+//                text = "You are Faculty!";
+//                return text;
+//            }
+//
+//            case "OFFICER" -> {
+//                text = "You are Officer!";
+//                return text;
+//            }
+//
+//            default -> {
+//                text = "You are user!";
+//                return text;
+//            }
+//        }
+//    }
 }

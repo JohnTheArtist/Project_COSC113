@@ -5,7 +5,7 @@ import javax.swing.*;
 
 public class LoginPage extends JFrame implements ActionListener {
 
-    private String username,password;
+    private String username,password, role;
     JButton button;
     JTextField textField;
     JTextField PassField;
@@ -94,13 +94,14 @@ public class LoginPage extends JFrame implements ActionListener {
             System.out.println(textField.getText());
             username = textField.getText();
             password = PassField.getText();
+            role = AccessManager.IdentifyRole(username);
 
             if (Authenticator.AuthenticateLogin(username,password) == true){
                 button.setEnabled(false);
                 textField.setEditable(false);
                 PassField.setEditable(false);
                 this.dispose();
-                Dashboard myWindow = new Dashboard(username);
+                Dashboard Dashboard = new Dashboard(username, role);
 
             }
 
