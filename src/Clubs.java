@@ -1,8 +1,15 @@
 public class Clubs {
-    String[] Users;
+    String[] members;
+    String name;
+    public Clubs(String name){
+        this.name = name;
+
+
+
+    }
 
     public void DisplayInfo(){
-        for (int i = 0;i != Users.length; i++){
+        for (int i = 0;i != members.length; i++){
 
 
 

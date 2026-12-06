@@ -67,7 +67,38 @@ public class Preload {
         }
     }
 
+    static public void ReadClubs(){
+        try{
 
+            BufferedReader reader = new BufferedReader(new FileReader("ClubList.txt"));
+            int i = 0;
+            String line;
+            while((line = reader.readLine()) != null){
+                String[] parts = line.split(":");
+
+                Clubs clubs = new Clubs(parts[0]);
+                ClubList.add(clubs);
+
+                String[] members = parts[1].split(",");
+                clubs.members = members;
+                System.out.println("Club name: " + clubs.name + "\n");
+                for (int j=0; j < clubs.members.length; j++ ){
+
+                    System.out.println("members name: " + clubs.members[j] + "\n");
+
+                }
+
+
+
+                i++;
+            }
+
+        } catch (FileNotFoundException e) {
+            System.out.println("FileNotFound Exception found");
+        } catch (IOException e) {
+            System.out.println("IO Exception found");
+        }
+    }
 
 
 }
