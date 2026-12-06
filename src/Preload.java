@@ -24,6 +24,34 @@ public class Preload {
 
     }
 
+    static public void WriteClubs(){
+        try {
+            BufferedWriter writer = new BufferedWriter(new FileWriter("ClubList.txt"));
+            for (int i = 0;i != ClubList.size(); i++){
+                System.out.println("writing Club: " + i);
+                Clubs clubs = ClubList.get(i);
+                writer.write(clubs.name + ":");
+                for (int j = 0; j < clubs.members.length; j++){
+                    writer.write(clubs.members[j]);
+                    if (j != clubs.members.length - 1){
+                        writer.write(",");
+                    }
+                }
+                writer.newLine();
+            }
+            writer.close();
+        }
+        catch (IOException e) {
+
+            e.printStackTrace();
+
+        }
+
+
+
+
+    }
+
     static public void WriteUser(){
             try {
                 BufferedWriter writer = new BufferedWriter(new FileWriter("UserList.txt"));
@@ -37,7 +65,9 @@ public class Preload {
             }
             catch (IOException e) {
 
-                }
+
+
+            }
 
 
 
