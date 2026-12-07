@@ -8,8 +8,8 @@ public class Main {
         LoginPage login = new LoginPage();
         //testing
 
-        Preload.WriteClubs();
-        Preload.WriteUser();
+//        Preload.WriteClubs();
+//        Preload.WriteUser();
 
 
 
